@@ -1,0 +1,167 @@
+// Confere as permissões do banco como cada tipo de usuário as encontra.
+// Roda só contra o Supabase temporário dos testes.
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { before, test } from "node:test";
+import { createClient } from "@supabase/supabase-js";
+
+const { API_URL, ANON_KEY, SERVICE_ROLE_KEY } = process.env;
+assert.match(API_URL ?? "", /^http:\/\/(127\.0\.0\.1|localhost):/, "os testes só rodam em banco local");
+
+const opcoes = { auth: { persistSession: false, autoRefreshToken: false } };
+const servico = createClient(API_URL, SERVICE_ROLE_KEY, opcoes);
+const visitante = createClient(API_URL, ANON_KEY, opcoes);
+const senha = randomUUID();
+const p = {};
+let destino, categoria;
+
+async function criar(nome, papel = "advertiser", meta = {}) {
+  const email = `${nome}@exemplo.test`;
+  const { data, error } = await servico.auth.admin.createUser({
+    email, password: senha, email_confirm: true,
+    user_metadata: { name: nome, business_name: `Pousada ${nome}`, whatsapp: "5573999990000", terms_version: "teste", ...meta },
+  });
+  assert.ifError(error);
+  if (papel !== "advertiser") assert.ifError((await servico.from("profiles").update({ role: papel }).eq("id", data.user.id)).error);
+  const cliente = createClient(API_URL, ANON_KEY, opcoes);
+  assert.ifError((await cliente.auth.signInWithPassword({ email, password: senha })).error);
+  const { data: anunciante } = await servico.from("advertisers").select("id").eq("user_id", data.user.id).single();
+  p[nome] = { id: data.user.id, anunciante: anunciante.id, c: cliente };
+}
+
+const anuncio = (dono, slug, extra = {}) => ({
+  advertiser_id: p[dono].anunciante, destination_id: destino, category_id: categoria, title: "Anúncio de teste", slug, ...extra,
+});
+const negado = (r, motivo) => assert.ok(r.error || r.data?.length === 0, `${motivo}: deveria ser negado, veio ${JSON.stringify(r.data)}`);
+const feito = (r, n = 1) => { assert.ifError(r.error); assert.equal(r.data.length, n); return r.data; };
+
+before(async () => {
+  await criar("ana");
+  await criar("bia");
+  await criar("invasor", "advertiser", { role: "admin", status: "active" });
+  await criar("editor", "editor");
+  await criar("operador", "operator");
+  await criar("chefe", "admin");
+  await criar("chefe2", "admin");
+  destino = (await servico.from("destinations").select("id").eq("slug", "trancoso").single()).data.id;
+  categoria = (await servico.from("accommodation_categories").select("id").eq("slug", "pousadas").single()).data.id;
+});
+
+test("dados iniciais: 4 destinos, 8 categorias, 10 comodidades e nenhum plano", async () => {
+  for (const [tabela, n] of [["destinations", 4], ["accommodation_categories", 8], ["amenities", 10], ["tourism_categories", 9], ["plans", 0]]) {
+    feito(await visitante.from(tabela).select("id"), n);
+  }
+});
+
+test("papel enviado no cadastro é ignorado", async () => {
+  const [perfil] = feito(await p.invasor.c.from("profiles").select("role"));
+  assert.equal(perfil.role, "advertiser");
+});
+
+test("visitante não lê nem escreve dados internos", async () => {
+  for (const t of ["profiles", "advertisers", "subscriptions", "subscription_payments", "reports", "analytics", "audit_logs"]) {
+    negado(await visitante.from(t).select("*"), `ler ${t}`);
+  }
+  negado(await visitante.from("destinations").insert({ name: "X", slug: "x" }).select(), "criar destino");
+  negado(await visitante.from("destinations").update({ name: "X" }).eq("id", destino).select(), "editar destino");
+  negado(await visitante.from("accommodations").insert(anuncio("ana", "do-visitante")).select(), "criar anúncio");
+});
+
+test("anunciante vê e edita só os próprios dados", async () => {
+  feito(await p.ana.c.from("profiles").select("id"));
+  feito(await p.ana.c.from("advertisers").select("id"));
+  feito(await p.ana.c.from("advertisers").update({ business_name: "Nome novo" }).eq("id", p.ana.anunciante).select());
+  negado(await p.ana.c.from("advertisers").update({ business_name: "Invadido" }).eq("id", p.bia.anunciante).select(), "editar outro");
+  negado(await p.ana.c.from("profiles").update({ name: "Invadido" }).eq("id", p.bia.id).select(), "editar outro perfil");
+  negado(await p.ana.c.from("advertisers").update({ user_id: p.bia.id }).eq("id", p.ana.anunciante).select(), "trocar o dono");
+});
+
+test("anunciante não muda o próprio papel, situação ou aceite", async () => {
+  for (const mudanca of [{ role: "admin" }, { status: "suspended" }, { terms_accepted_at: "2020-01-01" }]) {
+    negado(await p.ana.c.from("profiles").update(mudanca).eq("id", p.ana.id).select(), JSON.stringify(mudanca));
+  }
+  negado(await p.ana.c.from("advertisers").update({ status: "suspended" }).eq("id", p.ana.anunciante).select(), "situação");
+});
+
+test("anúncio só é publicado pela administração e volta para aprovação se mudar", async () => {
+  negado(await p.ana.c.from("accommodations").insert(anuncio("ana", "a1", { status: "published" })).select(), "criar publicado");
+  negado(await p.ana.c.from("accommodations").insert(anuncio("ana", "a1", { featured: true })).select(), "criar em destaque");
+  negado(await p.ana.c.from("accommodations").insert(anuncio("bia", "a1")).select(), "criar em nome de outra");
+  const [a] = feito(await p.ana.c.from("accommodations").insert(anuncio("ana", "a1", { status: "pending" })).select());
+  negado(await p.ana.c.from("accommodations").update({ status: "published" }).eq("id", a.id).select(), "publicar");
+  negado(await p.ana.c.from("accommodations").update({ featured: true }).eq("id", a.id).select(), "destacar");
+  negado(await p.bia.c.from("accommodations").select("id").eq("id", a.id), "outra ver rascunho");
+  negado(await p.editor.c.from("accommodations").update({ status: "published" }).eq("id", a.id).select(), "editor publicar");
+  feito(await visitante.from("accommodations").select("id"), 0);
+
+  feito(await p.operador.c.from("accommodations").update({ status: "published" }).eq("id", a.id).select());
+  feito(await visitante.from("accommodations").select("id"));
+  negado(await p.bia.c.from("accommodations").update({ title: "Invadido" }).eq("id", a.id).select(), "outra editar");
+  negado(await p.bia.c.from("accommodation_images").insert({ accommodation_id: a.id, image_url: "x" }).select(), "outra pôr foto");
+
+  let [r] = feito(await p.ana.c.from("accommodations").update({ nightly_price: 100, price_type: "from" }).eq("id", a.id).select());
+  assert.equal(r.status, "published");
+  [r] = feito(await p.ana.c.from("accommodations").update({ title: "Outro título" }).eq("id", a.id).select());
+  assert.equal(r.status, "pending");
+  feito(await visitante.from("accommodations").select("id"), 0);
+
+  feito(await p.operador.c.from("accommodations").update({ status: "suspended" }).eq("id", a.id).select());
+  negado(await p.ana.c.from("accommodations").update({ status: "draft" }).eq("id", a.id).select(), "sair da suspensão");
+});
+
+test("bloqueio tira o anúncio do ar e impede edição", async () => {
+  const [a] = feito(await p.bia.c.from("accommodations").insert(anuncio("bia", "b1")).select());
+  feito(await p.operador.c.from("accommodations").update({ status: "published" }).eq("id", a.id).select());
+  feito(await visitante.from("accommodations").select("id").eq("id", a.id));
+  feito(await p.operador.c.from("advertisers").update({ status: "blocked" }).eq("id", p.bia.anunciante).select());
+  feito(await visitante.from("accommodations").select("id").eq("id", a.id), 0);
+  negado(await p.bia.c.from("advertisers").update({ business_name: "Outro" }).eq("id", p.bia.anunciante).select(), "bloqueada editar");
+  negado(await p.bia.c.from("accommodations").insert(anuncio("bia", "b2")).select(), "bloqueada criar");
+});
+
+test("conteúdo turístico: editor cuida, sem revisão não publica", async () => {
+  const praia = { destination_id: destino, name: "Praia de teste", slug: "praia-de-teste" };
+  negado(await p.ana.c.from("beaches").insert(praia).select(), "anunciante criar praia");
+  negado(await p.operador.c.from("beaches").insert(praia).select(), "operador criar praia");
+  const [b] = feito(await p.editor.c.from("beaches").insert(praia).select());
+  feito(await visitante.from("beaches").select("id"), 0);
+  negado(await p.editor.c.from("beaches").update({ status: "published" }).eq("id", b.id).select(), "publicar sem revisão");
+  feito(await p.editor.c.from("beaches").update({ status: "published", reviewed_at: new Date().toISOString() }).eq("id", b.id).select());
+  feito(await visitante.from("beaches").select("id"));
+  negado(await p.editor.c.from("advertisers").select("id").eq("id", p.ana.anunciante), "editor ver anunciante");
+});
+
+test("só o administrador principal dá papéis, e não a si mesmo", async () => {
+  negado(await p.operador.c.from("profiles").update({ role: "admin" }).eq("id", p.operador.id).select(), "operador virar admin");
+  negado(await p.operador.c.from("profiles").update({ role: "editor" }).eq("id", p.ana.id).select(), "operador dar papel");
+  negado(await p.chefe.c.from("profiles").update({ role: "editor" }).eq("id", p.chefe.id).select(), "admin mudar o próprio");
+  feito(await p.chefe.c.from("profiles").update({ role: "editor" }).eq("id", p.chefe2.id).select());
+  feito(await p.chefe.c.from("profiles").update({ status: "blocked", role: "admin" }).eq("id", p.chefe2.id).select());
+  negado(await p.chefe2.c.from("profiles").update({ role: "admin" }).eq("id", p.ana.id).select(), "admin bloqueado");
+});
+
+test("assinatura: anunciante só consulta a sua", async () => {
+  const [plano] = feito(await p.chefe.c.from("plans").insert({ name: "Teste", price: 1 }).select());
+  const s = { advertiser_id: p.ana.anunciante, plan_id: plano.id, start_date: "2026-01-01", expiration_date: "2026-02-01" };
+  negado(await p.ana.c.from("subscriptions").insert(s).select(), "anunciante criar assinatura");
+  const [ass] = feito(await p.chefe.c.from("subscriptions").insert(s).select());
+  feito(await p.ana.c.from("subscriptions").select("id"));
+  negado(await p.invasor.c.from("subscriptions").select("id"), "ver assinatura alheia");
+  negado(await p.ana.c.from("subscriptions").update({ expiration_date: "2030-01-01" }).eq("id", ass.id).select(), "estender");
+});
+
+test("mudanças ficam registradas, sem dados pessoais, e só o admin lê", async () => {
+  const { data, error } = await p.chefe.c.from("audit_logs").select("*").eq("table_name", "advertisers").eq("action", "update");
+  assert.ifError(error);
+  assert.ok(data.some((l) => l.actor_id === p.operador.id && l.old_values.status === "active" && l.new_values.status === "blocked"));
+  assert.ok(!JSON.stringify(data).includes("Pousada") && !JSON.stringify(data).includes("5573"));
+  negado(await p.operador.c.from("audit_logs").select("id"), "operador ler registro");
+});
+
+test("cadastro sem aceite dos termos é recusado", async () => {
+  const { error } = await visitante.auth.signUp({
+    email: "sem-termos@exemplo.test", password: senha,
+    options: { data: { name: "Sem termos", business_name: "X Y", whatsapp: "5573999990000" } },
+  });
+  assert.ok(error);
+});

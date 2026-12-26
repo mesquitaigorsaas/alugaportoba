@@ -12,12 +12,21 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
   montar:
     runs-on: ubuntu-latest
     env:
       BASE_PATH: /alugaportoba
-      NEXT_TELEMETRY_DISABLED: 1
+      # Endereço e chave pública do projeto no Supabase. Vazios: a conta fica fechada.
+      NEXT_PUBLIC_SUPABASE_URL: ""
+      NEXT_PUBLIC_SUPABASE_KEY: ""
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,15 +34,69 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run build
-      - run: node scripts/verificar-links.mjs
+      - run: npm run lint 2>&1 | tee -a saida.txt
+      - run: npm run build 2>&1 | tee -a saida.txt
+      - run: node scripts/verificar-links.mjs 2>&1 | tee -a saida.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
+      - name: Resumir o erro
+        if: failure()
+        run: |
+          texto=$(tail -c 3500 saida.txt | sed 's/\x1b\[[0-9;]*m//g')
+          texto=${texto//'%'/'%25'}; texto=${texto//$'\r'/}; texto=${texto//$'\n'/'%0A'}
+          echo "::error::$texto"
+
+  # Um Supabase temporário por teste: nenhum dado real é usado.
+  testar:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        teste: [permissoes, telas]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: npm ci
+      - name: Subir o Supabase temporário
+        run: |
+          supabase start -x studio,realtime,edge-runtime,logflare,vector,imgproxy,postgres-meta,storage-api,supavisor 2>&1 | tee -a saida.txt
+          supabase status -o env | tr -d '"' | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=' >> "$GITHUB_ENV"
+      - name: Conferir as permissões
+        if: matrix.teste == 'permissoes'
+        run: |
+          supabase db lint --level warning --fail-on error 2>&1 | tee -a saida.txt
+          node --test tests/permissoes.test.mjs 2>&1 | tee -a saida.txt
+      - name: Conferir as telas da conta
+        if: matrix.teste == 'telas'
+        run: |
+          npx playwright install --with-deps chromium &
+          NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_KEY="$ANON_KEY" npm run build 2>&1 | tee -a saida.txt
+          wait $!
+          npx playwright test 2>&1 | tee -a saida.txt
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.teste == 'telas'
+        with:
+          name: telas
+          path: |
+            telas
+            test-results
+          retention-days: 3
+      - name: Resumir o erro
+        if: failure()
+        run: |
+          texto=$(tail -c 3500 saida.txt | sed 's/\x1b\[[0-9;]*m//g')
+          texto=${texto//'%'/'%25'}; texto=${texto//$'\r'/}; texto=${texto//$'\n'/'%0A'}
+          echo "::error::$texto"
 
   publicar:
-    needs: montar
+    needs: [montar, testar]
     runs-on: ubuntu-latest
     permissions:
       pages: write
