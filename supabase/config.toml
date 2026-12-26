@@ -23,6 +23,6 @@ email_sent = 100
 sign_in_sign_ups = 300
 
 [auth.email]
-enable_signup = true
+enabled = true
 enable_confirmations = true
 max_frequency = "1s"

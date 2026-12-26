@@ -71,7 +71,7 @@ jobs:
       - name: Conferir as permissões
         if: matrix.teste == 'permissoes'
         run: |
-          supabase db lint --level warning --fail-on error 2>&1 | tee -a saida.txt
+          supabase db lint --schema public,private --level warning --fail-on error 2>&1 | tee -a saida.txt
           node --test tests/permissoes.test.mjs 2>&1 | tee -a saida.txt
       - name: Conferir as telas da conta
         if: matrix.teste == 'telas'
