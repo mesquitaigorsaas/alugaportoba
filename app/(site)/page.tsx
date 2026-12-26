@@ -14,10 +14,11 @@ export default function Inicio() {
   return (
     <>
       <section className="relative overflow-hidden bg-mar-claro">
-        <CenaPraia className="absolute inset-0 h-full w-full" />
+        <div className="absolute inset-x-0 bottom-0 h-64 bg-[#efd3a4] sm:h-32 lg:hidden" />
+        <CenaPraia className="absolute inset-x-0 bottom-62 h-80 w-full sm:bottom-32 sm:h-104 lg:bottom-0 lg:h-full" />
         <div className="relative mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-16">
           <div className="lg:grid lg:grid-cols-[1.5fr_1fr] lg:items-end">
-            <div className="lg:pb-16">
+            <div className="lg:pb-24">
               <h1 className="max-w-xl text-4xl leading-[1.08] font-bold sm:text-6xl">Encontre sua hospedagem perfeita!</h1>
               <p className="mt-4 max-w-lg text-lg sm:text-xl">
                 Descubra pousadas, hotéis, casas de temporada, apartamentos e experiências em Porto Seguro, Arraial d’Ajuda, Trancoso e Caraíva.
