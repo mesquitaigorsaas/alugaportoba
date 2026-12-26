@@ -9,7 +9,7 @@ schemas = ["public"]
 port = 54322
 major_version = 17
 
-[inbucket]
+[local_smtp]
 enabled = true
 port = 54324
 
