@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
-import { fotos } from "./fotos";
+import { fotos, type Foto } from "./fotos";
+import { fotosDoGuia } from "./fotos-guia";
 import { supabase } from "./supabase";
 
 export type Tipo = "praias" | "atracoes";
@@ -56,8 +57,10 @@ export const textos: Record<Tipo, { campo: "how_to_get_there" | "characteristics
 
 export const linkDaFicha = (tipo: Tipo, f: Pick<Ficha, "slug" | "destinations">) => `${guia[tipo].base}/ver?p=${f.destinations.slug}/${f.slug}`;
 
-// Fotos com licença livre que já estão no site, usadas enquanto a ficha não tem foto própria.
-const doSite: Record<string, { src: StaticImageData; alt: string; autor: string }> = {
+export const arquivoDoGuia = (nome: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/fotos/guia/${nome}.webp`;
+
+// Fichas que usam uma foto já presente em outras páginas do site.
+const doSite: Record<string, Foto> = {
   "praias/trancoso/espelho": fotos.espelho,
   "praias/trancoso/coqueiros": fotos.coqueiros,
   "atracoes/trancoso/quadrado": fotos.trancoso,
@@ -66,11 +69,27 @@ const doSite: Record<string, { src: StaticImageData; alt: string; autor: string 
 
 export const enderecoDaFotoGuia = (caminho: string) => supabase!.storage.from("turismo").getPublicUrl(caminho).data.publicUrl;
 
-export function fotosDaFicha(tipo: Tipo, f: Ficha): { src: string | StaticImageData; alt: string; credito: string }[] {
+type FotoNaTela = {
+  src: string | StaticImageData;
+  /** Versão menor, para os cartões. */
+  capa: string | StaticImageData;
+  alt: string;
+  credito: string;
+  licenca?: string;
+  licencaUrl?: string;
+  emPe?: boolean;
+};
+
+export function fotosDaFicha(tipo: Tipo, f: Ficha): FotoNaTela[] {
   if (f.fotos.length) {
-    return [...f.fotos].sort((a, b) => a.display_order - b.display_order)
-      .map((x) => ({ src: enderecoDaFotoGuia(x.image_url), alt: x.alt_text, credito: x.credit }));
+    return [...f.fotos].sort((a, b) => a.display_order - b.display_order).map((x) => {
+      const src = enderecoDaFotoGuia(x.image_url);
+      return { src, capa: src, alt: x.alt_text, credito: x.credit };
+    });
   }
-  const reserva = doSite[`${tipo}/${f.destinations.slug}/${f.slug}`];
-  return reserva ? [{ src: reserva.src, alt: reserva.alt, credito: reserva.autor }] : [];
+  const chave = `${tipo}/${f.destinations.slug}/${f.slug}`;
+  const livre = fotosDoGuia[chave];
+  if (livre) return [{ ...livre, src: arquivoDoGuia(livre.arquivo), capa: arquivoDoGuia(`${livre.arquivo}-p`), credito: livre.autor }];
+  const reserva = doSite[chave];
+  return reserva ? [{ ...reserva, capa: reserva.src, credito: reserva.autor }] : [];
 }

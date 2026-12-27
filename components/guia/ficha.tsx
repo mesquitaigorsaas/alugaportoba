@@ -59,11 +59,11 @@ export function PaginaDaFicha({ tipo }: { tipo: Tipo }) {
         <ul className={`grid gap-4 ${fotos.length > 1 ? "sm:grid-cols-2" : ""}`}>
           {fotos.map((x, i) => (
             <li key={i}>
-              <figure>
-                <div className={`relative overflow-hidden rounded-3xl bg-mar-claro ${fotos.length > 1 ? "aspect-4/3" : "aspect-4/3 sm:aspect-21/9"}`}>
+              <figure className={x.emPe ? "max-w-md" : undefined}>
+                <div className={`relative overflow-hidden rounded-3xl bg-mar-claro ${x.emPe ? "aspect-4/5" : fotos.length > 1 ? "aspect-4/3" : "aspect-4/3 sm:aspect-21/9"}`}>
                   <Image src={x.src} alt={x.alt} fill priority={i === 0} sizes={fotos.length > 1 ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 1152px) 72rem, 100vw"} className="object-cover" />
                 </div>
-                <figcaption className="mt-2 text-base">Foto: {x.credito}</figcaption>
+                <figcaption className="mt-2 text-base">Foto: {x.credito}{x.licenca && <>, {x.licencaUrl ? <a className={linkTexto} href={x.licencaUrl}>{x.licenca}</a> : x.licenca}. <Link className={linkTexto} href="/creditos">Créditos das fotos</Link></>}</figcaption>
               </figure>
             </li>
           ))}

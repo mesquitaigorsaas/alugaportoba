@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { criarSlug, prepararFoto, type Item } from "@/lib/anuncios";
-import { enderecoDaFotoGuia, guia, linkDaFicha, textos, type Ficha, type FotoGuia, type Tipo } from "@/lib/guia";
+import { enderecoDaFotoGuia, fotosDaFicha, guia, linkDaFicha, textos, type Ficha, type FotoGuia, type Tipo } from "@/lib/guia";
 import { supabase } from "@/lib/supabase";
 import { botaoEscuro, botaoLinha } from "../blocos";
 import { AindaFechado, Aviso, Campo, Enviar, linkTexto, useAcesso } from "../conta/comum";
@@ -226,6 +226,7 @@ function FotosDaFicha({ tipo, ficha, aoMudar }: { tipo: Tipo; ficha: Ficha; aoMu
     <section className="min-w-0">
       <h2 className="text-2xl font-bold">Fotos</h2>
       <p className="mt-2">Use só fotos suas ou com autorização. O nome do autor aparece na página.</p>
+      {!lista.length && fotosDaFicha(tipo, ficha).length > 0 && <p className="mt-2">Hoje a página mostra uma foto de uso livre. Ela sai quando você adicionar a sua.</p>}
       <ul className="mt-4 grid grid-cols-2 gap-4">
         {lista.map((f) => (
           <li key={f.id}>

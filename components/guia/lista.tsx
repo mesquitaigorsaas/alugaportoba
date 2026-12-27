@@ -8,6 +8,7 @@ import { fotosDaFicha, guia, linkDaFicha, type Ficha, type Tipo } from "@/lib/gu
 import { destinos } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import { Aviso } from "../conta/comum";
+import { CenaDestino } from "../ilustracoes";
 
 const seletor = "mt-1 block h-13 w-full rounded-xl border border-tinta/40 bg-white px-3 text-base font-normal";
 
@@ -29,8 +30,6 @@ function useFichas(tipo: Tipo, destino?: string) {
 }
 
 function Cartoes({ tipo, lista }: { tipo: Tipo; lista: Ficha[] }) {
-  // Foto grande só quando todos têm: assim, ninguém fica com um vazio no cartão.
-  const grande = lista.every((f) => fotosDaFicha(tipo, f).length > 0);
   return (
     <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {lista.map((f) => {
@@ -38,17 +37,14 @@ function Cartoes({ tipo, lista }: { tipo: Tipo; lista: Ficha[] }) {
         return (
           <li key={f.id}>
             <Link href={linkDaFicha(tipo, f)} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-tinta/15 bg-white transition-colors hover:border-mar">
-              {foto && grande && (
-                <div className="relative aspect-video overflow-hidden bg-mar-claro">
-                  <Image src={foto.src} alt={foto.alt} fill sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-                </div>
-              )}
+              <div className="relative aspect-video overflow-hidden bg-mar-claro">
+                {foto
+                  ? <Image src={foto.capa} alt={foto.alt} fill sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                  : <CenaDestino slug={f.destinations.slug} className="size-full" />}
+              </div>
               <div className="flex flex-1 flex-col p-5">
                 {f.tourism_categories && <p className="text-base">{f.tourism_categories.name}</p>}
-                <div className="flex items-start justify-between gap-4">
-                  <h3 className="min-w-0 text-2xl leading-tight font-bold break-words">{f.name}</h3>
-                  {foto && !grande && <Image src={foto.src} alt="" width={88} height={88} className="size-22 shrink-0 rounded-2xl object-cover" />}
-                </div>
+                <h3 className="text-2xl leading-tight font-bold break-words">{f.name}</h3>
                 <p className="mt-2 break-words">{f.description}</p>
                 <span className="mt-auto pt-4 font-semibold text-mar group-hover:underline">Ver detalhes<span className="sr-only"> de {f.name}</span></span>
               </div>
