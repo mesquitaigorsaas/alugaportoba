@@ -113,6 +113,7 @@ export function Painel() {
       <p className="mb-10 flex flex-wrap gap-3">
         {conta.role !== "editor" && <Link className={botaoEscuro} href="/admin">Aprovar anúncios e ver denúncias</Link>}
         {conta.role !== "operator" && <Link className={botaoEscuro} href="/admin/guia">Editar o guia turístico</Link>}
+        <Link className={botaoEscuro} href="/admin/avaliacoes">Aprovar avaliações do guia</Link>
       </p>
     )}
     {!bloqueada && anunciante && <MeusAnuncios anunciante={anunciante.id} />}

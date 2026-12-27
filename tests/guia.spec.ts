@@ -53,6 +53,29 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
   await expect(visitante.getByText("Foto: Autor de exemplo")).toBeVisible();
   await expect(visitante.getByRole("link", { name: "Ver hospedagens" })).toHaveAttribute("href", /destino=trancoso/);
 
+  await expect(visitante.getByText("Ainda não há avaliações")).toBeVisible();
+  await visitante.getByText(`Avaliar ${nome}`).click();
+  await visitante.getByText("4", { exact: true }).click();
+  await visitante.getByLabel("Como foi?").fill("Comentário de exemplo do teste.");
+  await visitante.getByLabel("Seu nome").fill("Visitante exemplo");
+  await visitante.screenshot({ path: "telas/avaliar.png", fullPage: true });
+  await visitante.getByRole("button", { name: "Enviar avaliação" }).click();
+  await expect(visitante.getByText("Avaliação enviada.")).toBeVisible();
+  await visitante.reload();
+  await expect(visitante.getByText("Ainda não há avaliações")).toBeVisible();
+
+  const edicao = page.url();
+  await page.goto("/admin/avaliacoes/");
+  const pendente = page.getByRole("listitem").filter({ hasText: nome });
+  await expect(pendente).toContainText("Comentário de exemplo do teste.");
+  await page.screenshot({ path: "telas/avaliacoes-equipe.png", fullPage: true });
+  await pendente.getByRole("button", { name: "Publicar" }).click();
+  await expect(page.getByText("Avaliação publicada.")).toBeVisible();
+  await visitante.reload();
+  await expect(visitante.getByText("Nota média 4 de 5")).toBeVisible();
+  await expect(visitante.getByText("Comentário de exemplo do teste.")).toBeVisible();
+  await page.goto(edicao);
+
   await page.getByRole("combobox", { name: "Situação" }).selectOption("draft");
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Salvo como rascunho")).toBeVisible();

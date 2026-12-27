@@ -29,6 +29,10 @@ export default function Pagina() {
             <p className="mt-2">Contamos quantas vezes cada anúncio foi aberto e quantas vezes o botão do WhatsApp foi usado, sem registrar quem visitou. Em uma denúncia, guardamos o texto e o contato, se você informar. Só a equipe do Aluga Porto vê.</p>
           </section>
           <section>
+            <h2 className="text-2xl font-semibold">Avaliações do guia</h2>
+            <p className="mt-2">Ao avaliar uma praia ou atração, você informa um nome, uma nota e um comentário. A equipe confere e, se publicar, os três aparecem no site para qualquer pessoa. Não pedimos e-mail nem telefone. Para tirar uma avaliação sua do ar ou apagá-la, fale com a gente pela página de contato.</p>
+          </section>
+          <section>
             <h2 className="text-2xl font-semibold">Senha</h2>
             <p className="mt-2">A senha é guardada de forma protegida pelo serviço de autenticação. A equipe do Aluga Porto não consegue ver qual é.</p>
           </section>

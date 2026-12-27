@@ -9,6 +9,7 @@ import { linkWhatsApp } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import { botaoEscuro, botaoLinha, botaoSol } from "../blocos";
 import { Aviso, linkTexto } from "../conta/comum";
+import { Avaliacoes } from "./avaliacoes";
 
 type Pagina = { chave: string; ficha: Ficha | null; falhou: boolean };
 
@@ -92,6 +93,7 @@ export function PaginaDaFicha({ tipo }: { tipo: Tipo }) {
           <p className="mt-5"><Link className={linkTexto} href={`${g.base}?destino=${f.destinations.slug}`}>Mais {g.varios} em {lugar}</Link></p>
         </aside>
       </div>
+      {f.status === "published" && <Avaliacoes key={f.id} tipo={tipo} lugar={f.id} nome={f.name} />}
     </article>
   );
 }

@@ -224,3 +224,33 @@ test("recado, contato, acessos e denúncias", async () => {
   negado(await p.ana.c.from("reports").select("id"), "anunciante ler denúncia");
   feito(await p.operador.c.from("reports").update({ status: "closed" }).eq("accommodation_id", a.id).select());
 });
+
+test("avaliações: visitante envia, equipe aprova e ninguém muda o texto", async () => {
+  const { data: [praia] } = await servico.from("beaches").select("id").eq("slug", "espelho");
+  const { data: [rascunho] } = await servico.from("beaches").select("id").eq("status", "draft").limit(1);
+  const envio = { place_type: "beach", place: praia.id, stars: 5, author: "Visitante", message: "Texto de teste da avaliação" };
+  const enviar = (c, extra = {}) => c.rpc("submit_review", { ...envio, ...extra });
+  for (const ruim of [{ stars: 0 }, { stars: 6 }, { author: " " }, { message: "curto" }, { message: "x".repeat(1001) }, { place_type: "outro" }, { place_type: "attraction" }, { place: rascunho.id }]) {
+    assert.ok((await enviar(visitante, ruim)).error, JSON.stringify(ruim).slice(0, 80));
+  }
+  negado(await visitante.from("reviews").insert({ beach_id: praia.id, rating: 5, author_name: "Direto", comment: "Inserção direta", status: "published" }).select(), "inserir direto");
+  assert.ifError((await enviar(visitante)).error);
+
+  const daqui = (c) => c.from("reviews").select("id, status").eq("beach_id", praia.id);
+  negado(await daqui(visitante), "visitante ver pendente");
+  negado(await daqui(p.ana.c), "anunciante ver pendente");
+  const [a] = feito(await daqui(p.editor.c));
+  assert.equal(a.status, "pending");
+  const publicar = (c) => c.from("reviews").update({ status: "published" }).eq("id", a.id).select("id");
+  negado(await publicar(visitante), "visitante aprovar");
+  negado(await publicar(p.ana.c), "anunciante aprovar");
+  negado(await p.chefe.c.from("reviews").update({ comment: "Texto trocado pela equipe" }).eq("id", a.id).select("id"), "mudar o texto");
+  negado(await p.chefe.c.from("reviews").update({ rating: 1 }).eq("id", a.id).select("id"), "mudar a nota");
+  feito(await publicar(p.operador.c));
+  feito(await daqui(visitante));
+  feito(await p.editor.c.from("reviews").update({ status: "rejected" }).eq("id", a.id).select("id"));
+  negado(await daqui(visitante), "visitante ver recusada");
+
+  for (let i = 1; i < 10; i++) assert.ifError((await enviar(visitante)).error);
+  assert.equal((await enviar(visitante)).error?.code, "54000");
+});
