@@ -47,8 +47,8 @@ before(async () => {
   categoria = (await servico.from("accommodation_categories").select("id").eq("slug", "pousada").single()).data.id;
 });
 
-test("dados iniciais: 4 destinos, 6 tipos, 14 itens e nenhum plano", async () => {
-  for (const [tabela, n] of [["destinations", 4], ["accommodation_categories", 6], ["amenities", 14], ["tourism_categories", 9], ["plans", 0]]) {
+test("dados iniciais: 4 destinos, 6 tipos, 18 itens e nenhum plano", async () => {
+  for (const [tabela, n] of [["destinations", 4], ["accommodation_categories", 6], ["amenities", 18], ["tourism_categories", 9], ["plans", 0]]) {
     feito(await visitante.from(tabela).select("id"), n);
   }
 });

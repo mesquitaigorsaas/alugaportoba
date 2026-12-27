@@ -13,16 +13,15 @@ update public.amenities a set name = n.name, slug = n.novo, display_order = n.or
 from (values
   ('aceita-animais', 'aceita-pet', 'Aceita pet', 1), ('estacionamento', 'garagem', 'Garagem', 2),
   ('wi-fi', 'internet', 'Internet', 3), ('piscina', 'piscina', 'Piscina', 4),
-  ('ar-condicionado', 'ar-condicionado', 'Ar condicionado', 6), ('cozinha', 'cozinha-alimentacao', 'Cozinha/Alimentação', 8)
+  ('ar-condicionado', 'ar-condicionado', 'Ar condicionado', 6), ('cozinha', 'cozinha-alimentacao', 'Cozinha/Alimentação', 8),
+  ('cafe-da-manha', 'cafe-da-manha', 'Café da manhã', 10), ('churrasqueira', 'churrasqueira', 'Churrasqueira', 11),
+  ('vista-para-o-mar', 'vista-para-o-mar', 'Vista para o mar', 12), ('proximo-a-praia', 'proximo-a-praia', 'Próximo à praia', 13)
 ) as n (atual, novo, name, ordem) where a.slug = n.atual;
 insert into public.amenities (name, slug, kind, display_order) values
   ('TV', 'tv', 'amenity', 5), ('Ventilador', 'ventilador', 'amenity', 7),
   ('Geladeira/Frigobar', 'geladeira-frigobar', 'amenity', 9),
-  ('Rampa de acesso', 'rampa-de-acesso', 'accessibility', 10),
-  ('Banheiro adaptado', 'banheiro-adaptado', 'accessibility', 11),
-  ('Quarto adaptado', 'quarto-adaptado', 'accessibility', 12),
-  ('Elevador', 'elevador', 'accessibility', 13),
-  ('Vaga especial', 'vaga-especial', 'accessibility', 14);
--- Ficam guardadas e podem voltar.
-update public.amenities set status = 'archived'
-where slug in ('cafe-da-manha', 'vista-para-o-mar', 'proximo-a-praia', 'churrasqueira');
+  ('Rampa de acesso', 'rampa-de-acesso', 'accessibility', 14),
+  ('Banheiro adaptado', 'banheiro-adaptado', 'accessibility', 15),
+  ('Quarto adaptado', 'quarto-adaptado', 'accessibility', 16),
+  ('Elevador', 'elevador', 'accessibility', 17),
+  ('Vaga especial', 'vaga-especial', 'accessibility', 18);

@@ -55,6 +55,10 @@ export const gruposDeItens = [
       { slug: "ventilador", nome: "Ventilador" },
       { slug: "cozinha-alimentacao", nome: "Cozinha/Alimentação" },
       { slug: "geladeira-frigobar", nome: "Geladeira/Frigobar" },
+      { slug: "cafe-da-manha", nome: "Café da manhã" },
+      { slug: "churrasqueira", nome: "Churrasqueira" },
+      { slug: "vista-para-o-mar", nome: "Vista para o mar" },
+      { slug: "proximo-a-praia", nome: "Próximo à praia" },
     ],
   },
   {
