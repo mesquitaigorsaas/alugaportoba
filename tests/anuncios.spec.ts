@@ -47,13 +47,14 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   await page.getByRole("link", { name: "Criar anúncio" }).click();
   await page.getByLabel("Nome da hospedagem").fill(nome);
   await page.getByLabel("Destino", { exact: true }).selectOption({ label: "Trancoso" });
+  await expect(page.getByLabel("Destino", { exact: true }).locator("option")).toHaveCount(5);
   await page.getByLabel("Tipo de hospedagem").selectOption({ label: "Pousada" });
   await page.getByLabel("Descrição").fill("Texto de exemplo usado só nos testes automáticos do site.");
   await page.getByLabel("Endereço ou localização").fill("Centro");
   await page.getByLabel("Hóspedes").fill("4");
   await page.getByLabel("Diária em reais").fill("abc");
   await page.getByLabel("Piscina").check();
-  await page.getByLabel("Wi-Fi").check();
+  await page.getByLabel("Rampa de acesso").check();
   await page.getByRole("button", { name: "Salvar rascunho" }).click();
   await expect(page.getByText("Confira o preço da diária").first()).toBeVisible();
   await page.getByLabel("Diária em reais").fill("1.250,50");
@@ -69,7 +70,7 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   await aprovar.click();
   await expect(page.getByText("Anúncio enviado para aprovação.").first()).toBeVisible();
 
-  const busca = "/hospedagens/?destino=trancoso&tipo=pousada&min=1000&max=1300&ordem=menor";
+  const busca = "/hospedagens/?destino=trancoso&tipo=pousada&min=1000&max=1300&itens=piscina,rampa-de-acesso&ordem=menor";
   await visitante.goto(busca);
   await expect(visitante.getByText("Nenhum resultado")).toBeVisible();
 
@@ -81,6 +82,12 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   await linha.getByLabel("Recado para o anunciante").fill("Conte mais sobre os quartos.");
   await linha.getByRole("button", { name: "Devolver para correção" }).click();
   await expect(equipe.getByText("devolvido ao anunciante")).toBeVisible();
+  // A equipe também só escolhe entre as opções em uso: 4 destinos e 6 tipos, mais "Escolha".
+  const formulario = await equipe.context().newPage();
+  await formulario.goto("/conta/anuncio/");
+  await expect(formulario.getByLabel("Destino", { exact: true }).locator("option")).toHaveCount(5);
+  await expect(formulario.getByLabel("Tipo de hospedagem").locator("option")).toHaveCount(7);
+  await formulario.close();
   await page.goto("/conta/");
   await expect(page.getByText("Conte mais sobre os quartos.")).toBeVisible();
   await page.getByRole("link", { name: `Editar ${nome}` }).click();
@@ -97,7 +104,7 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   await visitante.goto(busca);
   await expect(visitante.getByText("1 hospedagem encontrada")).toBeVisible();
   await visitante.screenshot({ path: "telas/hospedagens.png", fullPage: true });
-  await visitante.goto("/hospedagens/?destino=trancoso&max=1000");
+  await visitante.goto("/hospedagens/?destino=trancoso&itens=piscina,elevador");
   await expect(visitante.getByText("Nenhum resultado")).toBeVisible();
   await visitante.goto(busca);
   await visitante.getByRole("link", { name: nome }).click();

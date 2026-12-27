@@ -31,20 +31,6 @@ export const destinos = [
 
 export type Destino = (typeof destinos)[number];
 
-/** Localidades do filtro, as mesmas do site anterior. Só as quatro de cima têm página própria. */
-export const localidades = [
-  { slug: "arraial-dajuda", nome: "Arraial d’Ajuda" },
-  { slug: "caraiva", nome: "Caraíva" },
-  { slug: "coroa-vermelha", nome: "Coroa Vermelha" },
-  { slug: "mogiquicaba", nome: "Mogiquiçaba" },
-  { slug: "mutari", nome: "Mutari" },
-  { slug: "porto-seguro", nome: "Porto Seguro" },
-  { slug: "santa-cruz-cabralia", nome: "Santa Cruz Cabrália" },
-  { slug: "santo-andre", nome: "Santo André" },
-  { slug: "santo-antonio", nome: "Santo Antônio" },
-  { slug: "trancoso", nome: "Trancoso" },
-] as const;
-
 export const categorias = [
   { slug: "casa", nome: "Casa" },
   { slug: "quarto", nome: "Quarto" },
@@ -52,6 +38,36 @@ export const categorias = [
   { slug: "hotel", nome: "Hotel" },
   { slug: "resort", nome: "Resort" },
   { slug: "residencial", nome: "Residencial" },
+] as const;
+
+/** Os mesmos itens e identificadores da tabela amenities. */
+export const gruposDeItens = [
+  {
+    tipo: "amenity",
+    nome: "Comodidades e itens",
+    itens: [
+      { slug: "aceita-pet", nome: "Aceita pet" },
+      { slug: "garagem", nome: "Garagem" },
+      { slug: "internet", nome: "Internet" },
+      { slug: "piscina", nome: "Piscina" },
+      { slug: "tv", nome: "TV" },
+      { slug: "ar-condicionado", nome: "Ar condicionado" },
+      { slug: "ventilador", nome: "Ventilador" },
+      { slug: "cozinha-alimentacao", nome: "Cozinha/Alimentação" },
+      { slug: "geladeira-frigobar", nome: "Geladeira/Frigobar" },
+    ],
+  },
+  {
+    tipo: "accessibility",
+    nome: "Acessibilidade",
+    itens: [
+      { slug: "rampa-de-acesso", nome: "Rampa de acesso" },
+      { slug: "banheiro-adaptado", nome: "Banheiro adaptado" },
+      { slug: "quarto-adaptado", nome: "Quarto adaptado" },
+      { slug: "elevador", nome: "Elevador" },
+      { slug: "vaga-especial", nome: "Vaga especial" },
+    ],
+  },
 ] as const;
 
 export const menu = [

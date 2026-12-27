@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CAMPOS_ANUNCIO, situacoes, textoDoPreco, type Anuncio } from "@/lib/anuncios";
-import { linkWhatsApp } from "@/lib/site";
+import { gruposDeItens, linkWhatsApp } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import { botaoEscuro, botaoLinha, botaoSol } from "../blocos";
 import { Certo } from "../icones";
@@ -86,14 +86,14 @@ export function Hospedagem() {
               <p className="mt-3 break-words whitespace-pre-line">{a.description}</p>
             </section>
           )}
-          {a.amenities.length > 0 && (
-            <section>
-              <h2 className="text-3xl font-bold">Comodidades</h2>
+          {gruposDeItens.filter((g) => a.amenities.some((c) => c.kind === g.tipo)).map((g) => (
+            <section key={g.tipo}>
+              <h2 className="text-3xl font-bold">{g.nome}</h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {a.amenities.map((c) => <li key={c.id} className="flex items-center gap-3"><Certo />{c.name}</li>)}
+                {a.amenities.filter((c) => c.kind === g.tipo).map((c) => <li key={c.id} className="flex items-center gap-3"><Certo />{c.name}</li>)}
               </ul>
             </section>
-          )}
+          ))}
           {a.address && (
             <section>
               <h2 className="text-3xl font-bold">Onde fica</h2>

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
-import { CAMPOS_ANUNCIO, criarSlug, lerPreco, linkDoAnuncio, situacoes, type Anuncio, type Item, type Situacao, type TipoPreco } from "@/lib/anuncios";
+import { CAMPOS_ANUNCIO, criarSlug, lerPreco, linkDoAnuncio, situacoes, type Anuncio, type Comodidade, type Item, type Situacao, type TipoPreco } from "@/lib/anuncios";
+import { gruposDeItens } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import { botaoEscuro, botaoLinha } from "../blocos";
 import { AindaFechado, Aviso, Campo, Enviar, linkTexto, useAcesso } from "../conta/comum";
@@ -21,7 +22,7 @@ function Escolha({ rotulo, children, ...props }: { rotulo: string } & React.Comp
   );
 }
 
-type Listas = { destinos: Item[]; tipos: Item[]; comodidades: Item[] };
+type Listas = { destinos: Item[]; tipos: Item[]; comodidades: Comodidade[] };
 
 export function EditorAnuncio() {
   const id = useSearchParams().get("id");
@@ -39,9 +40,14 @@ export function EditorAnuncio() {
   useEffect(() => {
     if (!supabase) return;
     let ativo = true;
-    Promise.all(["destinations", "accommodation_categories", "amenities"].map((t) =>
-      supabase!.from(t).select("id, name, slug").order("display_order").order("name").overrideTypes<Item[], { merge: false }>(),
-    )).then(([d, c, a]) => {
+    // A equipe também enxerga o que não está publicado; aqui entram só as opções em uso.
+    const lista = <T,>(tabela: string, campos = "id, name, slug") => supabase!.from(tabela).select(campos)
+      .eq("status", "published").order("display_order").overrideTypes<T[], { merge: false }>();
+    Promise.all([
+      lista<Item>("destinations"),
+      lista<Item>("accommodation_categories"),
+      lista<Comodidade>("amenities", "id, name, slug, kind"),
+    ]).then(([d, c, a]) => {
       if (!ativo) return;
       if (d.data && c.data && a.data) setListas({ destinos: d.data, tipos: c.data, comodidades: a.data });
       else setFalhou(true);
@@ -185,17 +191,19 @@ export function EditorAnuncio() {
           </Escolha>
           {preco !== "on_request" && <Campo rotulo="Diária em reais" name="preco" inputMode="decimal" defaultValue={atual?.nightly_price?.toString().replace(".", ",") ?? ""} required />}
         </div>
-        <fieldset>
-          <legend className="font-semibold">Comodidades</legend>
-          <div className="mt-2 grid gap-x-5 sm:grid-cols-2">
-            {listas.comodidades.map((c) => (
-              <label key={c.id} className="flex min-h-11 items-center gap-3">
-                <input type="checkbox" name="comodidades" value={c.id} defaultChecked={atual?.amenities.some((x) => x.id === c.id)} className="size-5 accent-mar" />
-                {c.name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {gruposDeItens.map((g) => (
+          <fieldset key={g.tipo}>
+            <legend className="font-semibold">{g.nome}</legend>
+            <div className="mt-2 grid gap-x-5 sm:grid-cols-2">
+              {listas.comodidades.filter((c) => c.kind === g.tipo).map((c) => (
+                <label key={c.id} className="flex min-h-11 items-center gap-3">
+                  <input type="checkbox" name="comodidades" value={c.id} defaultChecked={atual?.amenities.some((x) => x.id === c.id)} className="size-5 accent-mar" />
+                  {c.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
         {avisos}
         <Enviar enviando={enviando}>{atual ? "Salvar alterações" : "Salvar rascunho"}</Enviar>
       </form>

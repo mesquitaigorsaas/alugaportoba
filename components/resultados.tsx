@@ -8,10 +8,12 @@ import { botaoEscuro, botaoLinha } from "@/components/blocos";
 import { Aviso } from "@/components/conta/comum";
 import { FaixaPreco, lerFaixa, PRECO_MAXIMO } from "@/components/faixa-preco";
 import { CAMPOS_CARTAO, enderecoDaFoto, linkDoAnuncio, ordenarFotos, textoDoPreco, type Cartao } from "@/lib/anuncios";
-import { categorias, linkWhatsApp, localidades } from "@/lib/site";
+import { categorias, destinos, gruposDeItens, linkWhatsApp } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 
 const POR_PAGINA = 12;
+const todosOsItens: string[] = gruposDeItens.flatMap((g) => g.itens.map((i) => i.slug));
+const lerItens = (texto: string | null) => [...new Set(texto?.split(","))].filter((s) => todosOsItens.includes(s));
 const campo = "mt-1 block h-13 w-full rounded-xl border border-tinta/40 bg-white px-3 text-base font-normal";
 type Resposta = { chave: string; lista: Cartao[]; total: number; falhou: boolean };
 
@@ -21,14 +23,18 @@ async function consultar(filtros: URLSearchParams, inicio: number) {
   const tipo = filtros.get("tipo");
   const min = lerFaixa(filtros.get("min"), 0);
   const max = lerFaixa(filtros.get("max"), PRECO_MAXIMO);
+  const itens = lerItens(filtros.get("itens"));
   const ordem = filtros.get("ordem");
   let campos: string = CAMPOS_CARTAO;
   if (destino) campos = campos.replace("destinations(", "destinations!inner(");
   if (tipo) campos = campos.replace("accommodation_categories(", "accommodation_categories!inner(");
+  // Um vínculo por item: a hospedagem precisa ter todos os marcados.
+  itens.forEach((_, i) => { campos += `, i${i}:amenities!inner(slug)`; });
 
   let busca = supabase.from("accommodations").select(campos, { count: "exact" }).eq("status", "published");
   if (destino) busca = busca.eq("destinations.slug", destino);
   if (tipo) busca = busca.eq("accommodation_categories.slug", tipo);
+  itens.forEach((slug, i) => { busca = busca.eq(`i${i}.slug`, slug); });
   // Nas pontas da barra não há limite, e os preços sob consulta também aparecem.
   if (min > 0) busca = busca.gte("nightly_price", min);
   if (max < PRECO_MAXIMO) busca = busca.lte("nightly_price", max);
@@ -44,8 +50,9 @@ export function Resultados() {
   const chave = filtros.toString();
   const [resposta, setResposta] = useState<Resposta | null>(null);
   const [carregandoMais, setCarregandoMais] = useState(false);
-  const destino = localidades.find((d) => d.slug === filtros.get("destino"));
+  const destino = destinos.find((d) => d.slug === filtros.get("destino"));
   const tipo = categorias.find((c) => c.slug === filtros.get("tipo"));
+  const marcados = lerItens(filtros.get("itens"));
   const busca = [tipo?.nome.toLowerCase() ?? "hospedagens", destino && `em ${destino.nome}`].filter(Boolean).join(" ");
 
   useEffect(() => {
@@ -65,6 +72,8 @@ export function Resultados() {
       const semLimite = (nome === "min" && valor === "0") || (nome === "max" && valor === String(PRECO_MAXIMO));
       if (valor && !semLimite) novos.set(nome, valor);
     }
+    const itens = dados.getAll("itens").join(",");
+    if (itens) novos.set("itens", itens);
     const texto = novos.toString();
     router.push(texto ? `/hospedagens?${texto}` : "/hospedagens", { scroll: false });
   }
@@ -86,7 +95,7 @@ export function Resultados() {
           <label className="font-semibold">Destino
             <select name="destino" defaultValue={destino?.slug ?? ""} className={campo}>
               <option value="">Todos os destinos</option>
-              {localidades.map((d) => <option key={d.slug} value={d.slug}>{d.nome}</option>)}
+              {destinos.map((d) => <option key={d.slug} value={d.slug}>{d.nome}</option>)}
             </select>
           </label>
           <label className="font-semibold">Tipo de hospedagem
@@ -103,6 +112,21 @@ export function Resultados() {
               <option value="maior">Maior preço</option>
             </select>
           </label>
+          <div className="grid gap-5 sm:col-span-full lg:order-last lg:mt-1 lg:grid-cols-[1.6fr_1fr]">
+            {gruposDeItens.map((g) => (
+              <fieldset key={g.tipo}>
+                <legend className="font-semibold">{g.nome}</legend>
+                <div className={`mt-1 grid grid-cols-2 gap-x-4 ${g.tipo === "amenity" ? "sm:grid-cols-3" : ""}`}>
+                  {g.itens.map((i) => (
+                    <label key={i.slug} className="flex min-h-11 items-center gap-2.5 text-base leading-tight">
+                      <input type="checkbox" name="itens" value={i.slug} defaultChecked={marcados.includes(i.slug)} className="size-5 shrink-0 accent-mar" />
+                      <span className="min-w-0">{i.nome.replace("/", "/\u200b")}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </div>
           <button type="submit" className="h-13 rounded-xl bg-sol px-8 text-lg font-bold transition-colors hover:bg-tinta hover:text-white">Buscar</button>
         </div>
         <p className="mt-4 text-base">Ao limitar o preço, as hospedagens com preço sob consulta não aparecem.</p>
@@ -115,7 +139,7 @@ export function Resultados() {
           <div className="max-w-2xl">
             <h2 className="text-2xl font-semibold">Nenhum resultado para {busca}</h2>
             <p className="mt-3 text-lg">
-              {chave ? "Tente outro destino, outro tipo ou uma faixa de preço maior." : "Ainda não há anúncios publicados no novo site."} Se quiser ajuda para encontrar um lugar, fale com a gente pelo WhatsApp.
+              {chave ? "Tente outro destino, outro tipo ou marque menos itens." : "Ainda não há anúncios publicados no novo site."} Se quiser ajuda para encontrar um lugar, fale com a gente pelo WhatsApp.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a className={botaoEscuro} href={linkWhatsApp(`Olá! Vim pelo site Aluga Porto e procuro ${busca}.`)}>Pedir ajuda no WhatsApp</a>

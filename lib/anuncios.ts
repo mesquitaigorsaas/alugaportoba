@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 export type Situacao = "draft" | "pending" | "published" | "suspended" | "archived";
 export type TipoPreco = "nightly" | "from" | "on_request";
 export type Item = { id: string; name: string; slug: string };
+export type Comodidade = Item & { kind: "amenity" | "accessibility" };
 export type Foto = { id: string; image_url: string; alt_text: string | null; display_order: number };
 
 export type Anuncio = {
@@ -24,7 +25,7 @@ export type Anuncio = {
   destinations: { name: string; slug: string };
   accommodation_categories: { name: string; slug: string };
   accommodation_images: Foto[];
-  amenities: Item[];
+  amenities: Comodidade[];
 };
 
 export type Cartao = Pick<Anuncio, "id" | "title" | "slug" | "guest_capacity" | "nightly_price" | "price_type" | "status" | "destinations" | "accommodation_categories" | "accommodation_images">;
@@ -32,7 +33,7 @@ export type Cartao = Pick<Anuncio, "id" | "title" | "slug" | "guest_capacity" | 
 export const CAMPOS_CARTAO =
   "id, title, slug, guest_capacity, nightly_price, price_type, status, destinations(name, slug), accommodation_categories(name, slug), accommodation_images(id, image_url, alt_text, display_order)";
 export const CAMPOS_ANUNCIO =
-  "id, title, slug, description, address, guest_capacity, bedrooms, bathrooms, nightly_price, price_type, status, review_note, updated_at, destination_id, category_id, destinations(name, slug), accommodation_categories(name, slug), accommodation_images(id, image_url, alt_text, display_order), amenities(id, name, slug)";
+  "id, title, slug, description, address, guest_capacity, bedrooms, bathrooms, nightly_price, price_type, status, review_note, updated_at, destination_id, category_id, destinations(name, slug), accommodation_categories(name, slug), accommodation_images(id, image_url, alt_text, display_order), amenities(id, name, slug, kind)";
 
 export const MAX_FOTOS = 15;
 

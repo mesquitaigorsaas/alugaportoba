@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { categorias, localidades } from "@/lib/site";
+import { categorias, destinos } from "@/lib/site";
 
 const campo = "mt-1 h-13 w-full rounded-xl border border-tinta/40 bg-white px-3 text-base";
 
@@ -26,7 +26,7 @@ export function Busca({ destino = "", tipo = "" }: { destino?: string; tipo?: st
         Destino
         <select name="destino" defaultValue={destino} className={campo}>
           <option value="">Todos os destinos</option>
-          {localidades.map((d) => <option key={d.slug} value={d.slug}>{d.nome}</option>)}
+          {destinos.map((d) => <option key={d.slug} value={d.slug}>{d.nome}</option>)}
         </select>
       </label>
       <label className="font-semibold">
