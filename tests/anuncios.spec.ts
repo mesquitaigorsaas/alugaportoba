@@ -118,10 +118,13 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   await equipe.getByRole("listitem").filter({ hasText: "Denúncia de exemplo do teste." }).getByRole("button", { name: "Encerrar denúncia" }).click();
   await expect(equipe.getByText("Denúncia encerrada.")).toBeVisible();
 
-  for (const [p, onde] of [[visitante, endereco], [visitante, busca], [page, page.url()], [page, "/conta/"], [equipe, "/admin/"]] as const) {
+  for (const [p, onde, texto] of [
+    [visitante, endereco, nome], [visitante, busca, nome], [page, page.url(), "Seu anúncio está no ar."],
+    [page, "/conta/", nome], [equipe, "/admin/", "Nenhuma denúncia em aberto."],
+  ] as const) {
     await p.setViewportSize({ width: 360, height: 740 });
     await p.goto(onde);
-    await expect(p.getByText(onde === "/admin/" ? "Anúncios" : nome).first()).toBeAttached();
+    await expect(p.getByText(texto).first()).toBeAttached();
     expect(await p.evaluate(() => document.documentElement.scrollWidth), onde).toBeLessThanOrEqual(360);
   }
   await visitante.goto(endereco);
