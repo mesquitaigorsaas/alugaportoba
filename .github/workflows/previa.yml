@@ -66,7 +66,13 @@ jobs:
       - run: npm ci
       - name: Subir o Supabase temporário
         run: |
-          supabase start -x studio,realtime,edge-runtime,logflare,vector,imgproxy,postgres-meta,supavisor 2>&1 | tee -a saida.txt
+          # O download das imagens às vezes é recusado; tenta até 3 vezes.
+          for vez in 1 2 3; do
+            supabase start -x studio,realtime,edge-runtime,logflare,vector,imgproxy,postgres-meta,supavisor 2>&1 | tee -a saida.txt && break
+            [ "$vez" = 3 ] && exit 1
+            supabase stop --no-backup || true
+            sleep 20
+          done
           supabase status -o env | tr -d '"' | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=' >> "$GITHUB_ENV"
       - name: Conferir as permissões
         if: matrix.teste == 'permissoes'
