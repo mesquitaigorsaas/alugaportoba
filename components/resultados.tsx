@@ -113,6 +113,7 @@ export function Resultados() {
             </select>
           </label>
           <div className="grid gap-5 sm:col-span-full lg:order-last lg:mt-1 lg:grid-cols-[1.6fr_1fr]">
+            <p className="-mb-2 text-sm lg:col-span-full">Se você não marcar nenhuma opção, aparecem todas as hospedagens, com ou sem esses itens.</p>
             {gruposDeItens.map((g) => (
               <fieldset key={g.tipo}>
                 <legend className="font-semibold">{g.nome}</legend>
