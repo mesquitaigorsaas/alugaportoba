@@ -31,9 +31,9 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
   await expect(page.getByRole("heading", { name: "Praia do Espelho" })).toBeVisible();
   await page.getByRole("link", { name: "Adicionar praia" }).click();
   await page.getByLabel("Nome").fill(nome);
-  await page.getByLabel("Destino", { exact: true }).selectOption({ label: "Trancoso" });
+  await page.getByRole("combobox", { name: "Destino" }).selectOption({ label: "Trancoso" });
   await page.getByLabel("Descrição").fill("Texto de exemplo usado só nos testes automáticos.");
-  await page.getByLabel("Situação").selectOption("published");
+  await page.getByRole("combobox", { name: "Situação" }).selectOption("published");
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Para publicar, confira")).toBeVisible();
   await page.getByLabel("Conferi as informações hoje").check();
@@ -53,7 +53,7 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
   await expect(visitante.getByText("Foto: Autor de exemplo")).toBeVisible();
   await expect(visitante.getByRole("link", { name: "Ver hospedagens" })).toHaveAttribute("href", /destino=trancoso/);
 
-  await page.getByLabel("Situação").selectOption("draft");
+  await page.getByRole("combobox", { name: "Situação" }).selectOption("draft");
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByText("Salvo como rascunho")).toBeVisible();
   await visitante.reload();
