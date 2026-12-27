@@ -54,7 +54,7 @@ export default function Inicio() {
       <section className="bg-areia">
         <div className={`${largura} py-16 sm:py-24`}>
           <h2 className={`${h2} max-w-2xl`}>Que tipo de lugar combina com a sua viagem?</h2>
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-3">
             {categorias.map((c) => (
               <li key={c.slug}>
                 <Link href={`/hospedagens?tipo=${c.slug}`} className="group flex h-full flex-col justify-between gap-6 rounded-2xl bg-white p-4 transition-colors hover:bg-mar hover:text-white sm:p-6">

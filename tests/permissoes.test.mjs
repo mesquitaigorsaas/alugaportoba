@@ -44,11 +44,11 @@ before(async () => {
   await criar("chefe", "admin");
   await criar("chefe2", "admin");
   destino = (await servico.from("destinations").select("id").eq("slug", "trancoso").single()).data.id;
-  categoria = (await servico.from("accommodation_categories").select("id").eq("slug", "pousadas").single()).data.id;
+  categoria = (await servico.from("accommodation_categories").select("id").eq("slug", "pousada").single()).data.id;
 });
 
-test("dados iniciais: 4 destinos, 8 categorias, 10 comodidades e nenhum plano", async () => {
-  for (const [tabela, n] of [["destinations", 4], ["accommodation_categories", 8], ["amenities", 10], ["tourism_categories", 9], ["plans", 0]]) {
+test("dados iniciais: 10 localidades, 6 tipos, 10 comodidades e nenhum plano", async () => {
+  for (const [tabela, n] of [["destinations", 10], ["accommodation_categories", 6], ["amenities", 10], ["tourism_categories", 9], ["plans", 0]]) {
     feito(await visitante.from(tabela).select("id"), n);
   }
 });

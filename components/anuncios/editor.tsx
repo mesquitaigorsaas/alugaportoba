@@ -40,7 +40,7 @@ export function EditorAnuncio() {
     if (!supabase) return;
     let ativo = true;
     Promise.all(["destinations", "accommodation_categories", "amenities"].map((t) =>
-      supabase!.from(t).select("id, name, slug").order("display_order").overrideTypes<Item[], { merge: false }>(),
+      supabase!.from(t).select("id, name, slug").order("display_order").order("name").overrideTypes<Item[], { merge: false }>(),
     )).then(([d, c, a]) => {
       if (!ativo) return;
       if (d.data && c.data && a.data) setListas({ destinos: d.data, tipos: c.data, comodidades: a.data });

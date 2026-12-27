@@ -47,7 +47,7 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   await page.getByRole("link", { name: "Criar anúncio" }).click();
   await page.getByLabel("Nome da hospedagem").fill(nome);
   await page.getByLabel("Destino").selectOption({ label: "Trancoso" });
-  await page.getByLabel("Tipo de hospedagem").selectOption({ label: "Pousadas" });
+  await page.getByLabel("Tipo de hospedagem").selectOption({ label: "Pousada" });
   await page.getByLabel("Descrição").fill("Texto de exemplo usado só nos testes automáticos do site.");
   await page.getByLabel("Endereço ou localização").fill("Centro");
   await page.getByLabel("Hóspedes").fill("4");
@@ -69,7 +69,7 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   await aprovar.click();
   await expect(page.getByText("Anúncio enviado para aprovação.").first()).toBeVisible();
 
-  const busca = "/hospedagens/?destino=trancoso&tipo=pousadas&hospedes=4&min=1000&max=1300&comodidades=piscina,wi-fi&ordem=menor";
+  const busca = "/hospedagens/?destino=trancoso&tipo=pousada&min=1000&max=1300&ordem=menor";
   await visitante.goto(busca);
   await expect(visitante.getByText("Nenhum resultado")).toBeVisible();
 
@@ -97,7 +97,7 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   await visitante.goto(busca);
   await expect(visitante.getByText("1 hospedagem encontrada")).toBeVisible();
   await visitante.screenshot({ path: "telas/hospedagens.png", fullPage: true });
-  await visitante.goto("/hospedagens/?destino=trancoso&comodidades=piscina,churrasqueira");
+  await visitante.goto("/hospedagens/?destino=trancoso&max=1000");
   await expect(visitante.getByText("Nenhum resultado")).toBeVisible();
   await visitante.goto(busca);
   await visitante.getByRole("link", { name: nome }).click();

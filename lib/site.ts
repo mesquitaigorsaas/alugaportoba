@@ -31,28 +31,27 @@ export const destinos = [
 
 export type Destino = (typeof destinos)[number];
 
-export const categorias = [
-  { slug: "pousadas", nome: "Pousadas" },
-  { slug: "hoteis", nome: "Hotéis" },
-  { slug: "casas-de-temporada", nome: "Casas de temporada" },
-  { slug: "apartamentos", nome: "Apartamentos" },
-  { slug: "flats", nome: "Flats" },
-  { slug: "chales", nome: "Chalés" },
-  { slug: "resorts", nome: "Resorts" },
-  { slug: "villas", nome: "Villas" },
+/** Localidades do filtro, as mesmas do site anterior. Só as quatro de cima têm página própria. */
+export const localidades = [
+  { slug: "arraial-dajuda", nome: "Arraial d’Ajuda" },
+  { slug: "caraiva", nome: "Caraíva" },
+  { slug: "coroa-vermelha", nome: "Coroa Vermelha" },
+  { slug: "mogiquicaba", nome: "Mogiquiçaba" },
+  { slug: "mutari", nome: "Mutari" },
+  { slug: "porto-seguro", nome: "Porto Seguro" },
+  { slug: "santa-cruz-cabralia", nome: "Santa Cruz Cabrália" },
+  { slug: "santo-andre", nome: "Santo André" },
+  { slug: "santo-antonio", nome: "Santo Antônio" },
+  { slug: "trancoso", nome: "Trancoso" },
 ] as const;
 
-export const comodidades = [
-  { slug: "piscina", nome: "Piscina" },
-  { slug: "ar-condicionado", nome: "Ar-condicionado" },
-  { slug: "wi-fi", nome: "Wi-Fi" },
-  { slug: "estacionamento", nome: "Estacionamento" },
-  { slug: "cafe-da-manha", nome: "Café da manhã" },
-  { slug: "aceita-animais", nome: "Aceita animais" },
-  { slug: "vista-para-o-mar", nome: "Vista para o mar" },
-  { slug: "proximo-a-praia", nome: "Próximo à praia" },
-  { slug: "cozinha", nome: "Cozinha" },
-  { slug: "churrasqueira", nome: "Churrasqueira" },
+export const categorias = [
+  { slug: "casa", nome: "Casa" },
+  { slug: "quarto", nome: "Quarto" },
+  { slug: "pousada", nome: "Pousada" },
+  { slug: "hotel", nome: "Hotel" },
+  { slug: "resort", nome: "Resort" },
+  { slug: "residencial", nome: "Residencial" },
 ] as const;
 
 export const menu = [

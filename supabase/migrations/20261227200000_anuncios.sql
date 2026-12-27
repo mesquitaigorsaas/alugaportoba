@@ -161,3 +161,23 @@ revoke all on function public.listing_contact(uuid), public.track_listing(uuid, 
   public.report_listing(uuid, text, text, text) from public;
 grant execute on function public.listing_contact(uuid), public.track_listing(uuid, text),
   public.report_listing(uuid, text, text, text) to anon, authenticated;
+
+-- Filtros iguais aos do site anterior: mesmas localidades e mesmos tipos.
+insert into public.destinations (name, slug, status, display_order) values
+  ('Coroa Vermelha', 'coroa-vermelha', 'published', 5),
+  ('Mogiquiçaba', 'mogiquicaba', 'published', 6),
+  ('Mutari', 'mutari', 'published', 7),
+  ('Santa Cruz Cabrália', 'santa-cruz-cabralia', 'published', 8),
+  ('Santo André', 'santo-andre', 'published', 9),
+  ('Santo Antônio', 'santo-antonio', 'published', 10);
+
+update public.accommodation_categories c set name = n.name, slug = n.novo, display_order = n.ordem
+from (values
+  ('casas-de-temporada', 'casa', 'Casa', 1), ('pousadas', 'pousada', 'Pousada', 3),
+  ('hoteis', 'hotel', 'Hotel', 4), ('resorts', 'resort', 'Resort', 5)
+) as n (atual, novo, name, ordem) where c.slug = n.atual;
+insert into public.accommodation_categories (name, slug, display_order) values
+  ('Quarto', 'quarto', 2), ('Residencial', 'residencial', 6);
+-- Os outros tipos ficam guardados e podem voltar.
+update public.accommodation_categories set status = 'archived'
+where slug in ('apartamentos', 'flats', 'chales', 'villas');
