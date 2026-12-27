@@ -165,3 +165,48 @@ test("cadastro sem aceite dos termos é recusado", async () => {
   });
   assert.ok(error);
 });
+
+test("fotos: só a dona e a equipe enviam, no lugar certo e no formato certo", async () => {
+  const [a] = feito(await p.ana.c.from("accommodations").insert(anuncio("ana", "com-fotos")).select());
+  const foto = new Blob([new Uint8Array(64)], { type: "image/webp" });
+  const caminho = () => `${a.id}/${randomUUID()}.webp`;
+  const enviar = (c, onde, arquivo = foto) => c.storage.from("anuncios").upload(onde, arquivo, { contentType: arquivo.type });
+  const minha = caminho();
+  assert.ifError((await enviar(p.ana.c, minha)).error);
+  assert.ifError((await enviar(p.operador.c, caminho())).error);
+  for (const [quem, c] of [["outra", p.invasor.c], ["visitante", visitante], ["editor", p.editor.c]]) {
+    assert.ok((await enviar(c, caminho())).error, `${quem} enviar`);
+  }
+  assert.ok((await enviar(p.ana.c, "solta.webp")).error, "fora da pasta");
+  assert.ok((await enviar(p.ana.c, caminho(), new Blob(["<script>"], { type: "text/html" }))).error, "formato");
+  assert.ok((await enviar(p.ana.c, caminho(), new Blob([new Uint8Array(3145729)], { type: "image/webp" }))).error, "tamanho");
+  await p.invasor.c.storage.from("anuncios").remove([minha]);
+  assert.equal((await fetch(visitante.storage.from("anuncios").getPublicUrl(minha).data.publicUrl)).status, 200);
+
+  negado(await p.ana.c.from("accommodation_images").insert({ accommodation_id: a.id, image_url: "https://exemplo.test/x.webp" }).select(), "endereço de fora");
+  feito(await p.ana.c.from("accommodation_images").insert({ accommodation_id: a.id, image_url: minha }).select());
+  feito(await p.operador.c.from("accommodations").update({ status: "published" }).eq("id", a.id).select());
+  feito(await p.ana.c.from("accommodation_images").update({ display_order: 5 }).eq("image_url", minha).select());
+  const [depois] = feito(await p.ana.c.from("accommodations").select("status").eq("id", a.id));
+  assert.equal(depois.status, "pending");
+});
+
+test("recado, contato, acessos e denúncias", async () => {
+  const [a] = feito(await p.ana.c.from("accommodations").insert(anuncio("ana", "contato")).select());
+  negado(await p.ana.c.from("accommodations").update({ review_note: "x" }).eq("id", a.id).select(), "dona escrever recado");
+  negado(await visitante.rpc("listing_contact", { listing: a.id }), "contato de rascunho");
+  const queixa = { listing: a.id, reason: "golpe", description: "Descrição de teste", contact: "" };
+  assert.ok((await visitante.rpc("report_listing", queixa)).error, "denunciar rascunho");
+  feito(await p.operador.c.from("accommodations").update({ status: "draft", review_note: "Falta foto" }).eq("id", a.id).select());
+  const [publicado] = feito(await p.operador.c.from("accommodations").update({ status: "published" }).eq("id", a.id).select());
+  assert.equal(publicado.review_note, null);
+
+  const [contato] = feito(await visitante.rpc("listing_contact", { listing: a.id }));
+  assert.deepEqual(Object.keys(contato).sort(), ["business_name", "whatsapp"]);
+  for (const c of [visitante, p.ana.c, p.operador.c]) assert.ifError((await c.rpc("track_listing", { listing: a.id, event: "view" })).error);
+  feito(await p.ana.c.from("analytics").select("id").eq("accommodation_id", a.id));
+  negado(await p.invasor.c.from("analytics").select("id").eq("accommodation_id", a.id), "ver acessos de outra");
+  assert.ifError((await visitante.rpc("report_listing", queixa)).error);
+  negado(await p.ana.c.from("reports").select("id"), "anunciante ler denúncia");
+  feito(await p.operador.c.from("reports").update({ status: "closed" }).eq("accommodation_id", a.id).select());
+});

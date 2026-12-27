@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { linkWhatsApp } from "@/lib/site";
 import { lerTelefone, supabase } from "@/lib/supabase";
-import { botaoLinha } from "../blocos";
+import { MeusAnuncios } from "../anuncios/meus";
+import { botaoEscuro, botaoLinha } from "../blocos";
 import { AindaFechado, Aviso, Campo, Enviar, formulario, linkTexto, useSessao } from "./comum";
 
 type Conta = {
@@ -107,6 +108,11 @@ export function Painel() {
   }
 
   return (
+    <>
+    {!bloqueada && (conta.role === "admin" || conta.role === "operator") && (
+      <p className="mb-10"><Link className={botaoEscuro} href="/admin">Aprovar anúncios e ver denúncias</Link></p>
+    )}
+    {!bloqueada && anunciante && <MeusAnuncios anunciante={anunciante.id} />}
     <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
       <section>
         <h2 className="mb-5 text-2xl font-semibold">Seus dados</h2>
@@ -138,15 +144,10 @@ export function Painel() {
           <p>Acesso: {papeis[conta.role]}</p>
           {!bloqueada && <p className="mt-3"><Link className={linkTexto} href="/conta/nova-senha">Trocar senha</Link></p>}
         </section>
-        {anunciante && (
-          <section>
-            <h2 className="text-2xl font-semibold">Seus anúncios</h2>
-            <p className="mt-3">O cadastro de anúncios ainda não está aberto. Quando abrir, eles vão aparecer aqui.</p>
-          </section>
-        )}
         <p><a className={linkTexto} href={linkWhatsApp("Olá! Tenho uma conta de anunciante no Aluga Porto e preciso de ajuda.")}>Pedir ajuda pelo WhatsApp</a></p>
         {sair}
       </aside>
     </div>
+    </>
   );
 }

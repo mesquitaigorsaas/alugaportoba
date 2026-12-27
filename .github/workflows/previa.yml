@@ -2,14 +2,14 @@ name: Prévia do site
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'etapa-*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -66,14 +66,14 @@ jobs:
       - run: npm ci
       - name: Subir o Supabase temporário
         run: |
-          supabase start -x studio,realtime,edge-runtime,logflare,vector,imgproxy,postgres-meta,storage-api,supavisor 2>&1 | tee -a saida.txt
+          supabase start -x studio,realtime,edge-runtime,logflare,vector,imgproxy,postgres-meta,supavisor 2>&1 | tee -a saida.txt
           supabase status -o env | tr -d '"' | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=' >> "$GITHUB_ENV"
       - name: Conferir as permissões
         if: matrix.teste == 'permissoes'
         run: |
           supabase db lint --schema public,private --level warning --fail-on error 2>&1 | tee -a saida.txt
           node --test tests/permissoes.test.mjs 2>&1 | tee -a saida.txt
-      - name: Conferir as telas da conta
+      - name: Conferir as telas
         if: matrix.teste == 'telas'
         run: |
           npx playwright install --with-deps chromium &
@@ -96,6 +96,8 @@ jobs:
           echo "::error::$texto"
 
   publicar:
+    # Branches de etapa só testam. Quem publica é a main.
+    if: github.ref == 'refs/heads/main'
     needs: [montar, testar]
     runs-on: ubuntu-latest
     permissions:

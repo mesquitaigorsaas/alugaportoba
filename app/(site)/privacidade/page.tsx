@@ -8,7 +8,7 @@ export default function Pagina() {
   return (
     <>
       <Topo titulo="Política de privacidade">
-        <p>Minuta de 26/12/2026, usada só na fase de testes. O texto final será publicado antes da abertura do site.</p>
+        <p>Minuta de 27/12/2026, usada só na fase de testes. O texto final será publicado antes da abertura do site.</p>
       </Topo>
       <Corpo>
         <div className="max-w-2xl space-y-8 text-lg">
@@ -21,12 +21,20 @@ export default function Pagina() {
             <p className="mt-2">Para dar acesso à conta, falar com você e, quando houver anúncio publicado, mostrar o nome comercial e o WhatsApp aos visitantes.</p>
           </section>
           <section>
+            <h2 className="text-2xl font-semibold">Fotos dos anúncios</h2>
+            <p className="mt-2">Antes do envio, o site reduz as fotos e tira os dados escondidos nelas, como o local onde foram feitas. Qualquer pessoa com o endereço direto de uma foto consegue abri-la, mesmo antes de o anúncio ser publicado.</p>
+          </section>
+          <section>
+            <h2 className="text-2xl font-semibold">Acessos e denúncias</h2>
+            <p className="mt-2">Contamos quantas vezes cada anúncio foi aberto e quantas vezes o botão do WhatsApp foi usado, sem registrar quem visitou. Em uma denúncia, guardamos o texto e o contato, se você informar. Só a equipe do Aluga Porto vê.</p>
+          </section>
+          <section>
             <h2 className="text-2xl font-semibold">Senha</h2>
             <p className="mt-2">A senha é guardada de forma protegida pelo serviço de autenticação. A equipe do Aluga Porto não consegue ver qual é.</p>
           </section>
           <section>
             <h2 className="text-2xl font-semibold">Onde os dados ficam</h2>
-            <p className="mt-2">Os dados da conta ficam no Supabase, serviço de banco de dados e autenticação. O navegador guarda a sua sessão para você continuar conectado até sair da conta.</p>
+            <p className="mt-2">Os dados da conta, os anúncios e as fotos ficam no Supabase, serviço de banco de dados e autenticação. O navegador guarda a sua sessão para você continuar conectado até sair da conta.</p>
           </section>
           <section>
             <h2 className="text-2xl font-semibold">Seus pedidos</h2>

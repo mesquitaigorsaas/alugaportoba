@@ -2,8 +2,8 @@ export const WHATSAPP = "557320007871";
 export const INSTAGRAM = "https://www.instagram.com/aluga_porto/";
 export const FACEBOOK = "https://www.facebook.com/alugaportoba";
 
-export function linkWhatsApp(mensagem: string) {
-  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
+export function linkWhatsApp(mensagem: string, numero = WHATSAPP) {
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
 }
 
 export const destinos = [
@@ -40,6 +40,19 @@ export const categorias = [
   { slug: "chales", nome: "Chalés" },
   { slug: "resorts", nome: "Resorts" },
   { slug: "villas", nome: "Villas" },
+] as const;
+
+export const comodidades = [
+  { slug: "piscina", nome: "Piscina" },
+  { slug: "ar-condicionado", nome: "Ar-condicionado" },
+  { slug: "wi-fi", nome: "Wi-Fi" },
+  { slug: "estacionamento", nome: "Estacionamento" },
+  { slug: "cafe-da-manha", nome: "Café da manhã" },
+  { slug: "aceita-animais", nome: "Aceita animais" },
+  { slug: "vista-para-o-mar", nome: "Vista para o mar" },
+  { slug: "proximo-a-praia", nome: "Próximo à praia" },
+  { slug: "cozinha", nome: "Cozinha" },
+  { slug: "churrasqueira", nome: "Churrasqueira" },
 ] as const;
 
 export const menu = [

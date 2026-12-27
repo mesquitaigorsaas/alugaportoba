@@ -1,6 +1,7 @@
 "use client";
 
 import type { Session } from "@supabase/supabase-js";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { linkWhatsApp } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
@@ -63,3 +64,42 @@ export function AindaFechado() {
 
 export const linkTexto = "font-semibold text-mar underline";
 export const formulario = "max-w-md space-y-5 text-lg";
+
+type Acesso = {
+  role: "advertiser" | "editor" | "operator" | "admin";
+  status: string;
+  advertisers: { id: string; status: string } | null;
+};
+
+/** Papel e cadastro da sessão. Sem sessão, leva para a entrada. */
+export function useAcesso() {
+  const router = useRouter();
+  const sessao = useSessao();
+  const usuario = sessao?.user.id;
+  const [acesso, setAcesso] = useState<Acesso | null>(null);
+  const [falhou, setFalhou] = useState(false);
+
+  useEffect(() => {
+    if (sessao === null) router.replace("/conta/entrar");
+  }, [sessao, router]);
+
+  useEffect(() => {
+    if (!supabase || !usuario) return;
+    let ativo = true;
+    supabase.from("profiles").select("role, status, advertisers(id, status)").eq("id", usuario).single<Acesso>()
+      .then(({ data, error }) => {
+        if (!ativo) return;
+        setAcesso(data);
+        setFalhou(Boolean(error));
+      });
+    return () => { ativo = false; };
+  }, [usuario]);
+
+  const ativa = acesso?.status === "active";
+  return {
+    carregando: !acesso && !falhou,
+    falhou,
+    equipe: ativa && (acesso?.role === "admin" || acesso?.role === "operator"),
+    anunciante: ativa && acesso?.advertisers?.status === "active" ? acesso.advertisers.id : null,
+  };
+}

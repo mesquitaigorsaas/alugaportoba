@@ -2,11 +2,11 @@
 
 Portal de hospedagens e turismo do Litoral Sul da Bahia. Next.js, TypeScript, Tailwind CSS e Supabase.
 
-Etapa atual: 3, banco e autenticação. Ainda não há cadastro de anúncios.
+Etapa atual: 4, anúncios. O anunciante cadastra em `/conta`, a equipe aprova em `/admin` e o anúncio aparece em `/hospedagens`.
 
 - `npm install` e `npm run dev`: rodar no computador
 - `npm run build`: gerar o site em `out/`
-- Cada envio para `main` monta, testa e publica a prévia no GitHub Pages
+- Cada envio para `main` monta, testa e publica a prévia no GitHub Pages. Branches `etapa-*` só montam e testam
 
 Banco: `supabase/migrations` guarda as tabelas, as permissões e as listas iniciais. Os testes de `tests/` rodam no GitHub contra um Supabase temporário, nunca contra o banco real.
 

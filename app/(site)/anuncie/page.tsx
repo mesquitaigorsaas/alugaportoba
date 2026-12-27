@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { botaoSol, Corpo, Topo } from "@/components/blocos";
+import Link from "next/link";
+import { botaoClaro, botaoSol, Corpo, Topo } from "@/components/blocos";
 import { fotos } from "@/lib/fotos";
 import { linkWhatsApp } from "@/lib/site";
 
@@ -16,7 +17,10 @@ export default function Anuncie() {
     <>
       <Topo titulo="Sua hospedagem merece ser encontrada!" foto={fotos.coqueiros}>
         <p>Para pousadas, hotéis, casas de temporada, apartamentos, flats, chalés e administradores de imóveis.</p>
-        <a className={`${botaoSol} mt-6`} href={linkWhatsApp("Olá! Quero anunciar minha hospedagem no Aluga Porto.")}>Quero anunciar</a>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link className={botaoSol} href="/conta/cadastro">Quero anunciar</Link>
+          <a className={botaoClaro} href={linkWhatsApp("Olá! Quero anunciar minha hospedagem no Aluga Porto.")}>Tirar dúvidas no WhatsApp</a>
+        </div>
       </Topo>
       <Corpo>
         <div className="grid gap-8 md:grid-cols-3">
@@ -27,7 +31,7 @@ export default function Anuncie() {
             </section>
           ))}
         </div>
-        <p className="mt-12 max-w-2xl text-lg">O cadastro pelo site ainda não está aberto. Por enquanto, o primeiro contato é pelo WhatsApp. Todo anúncio é conferido antes de ser publicado.</p>
+        <p className="mt-12 max-w-2xl text-lg">Crie sua conta, preencha as informações, envie as fotos e mande para aprovação. Todo anúncio é conferido antes de ser publicado.</p>
       </Corpo>
     </>
   );
