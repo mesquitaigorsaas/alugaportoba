@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { botaoLinha, botaoSol, Topo } from "@/components/blocos";
+import { botaoSol, Corpo, Topo } from "@/components/blocos";
+import { GuiaDoDestino } from "@/components/guia/lista";
 import { fotos } from "@/lib/fotos";
 import { destinos } from "@/lib/site";
 
@@ -31,18 +32,16 @@ export default async function PaginaDestino({ params }: Props) {
         <p>{d.resumo}</p>
         <Link href={`/hospedagens?destino=${d.slug}`} className={`${botaoSol} mt-6`}>Buscar hospedagens</Link>
       </Topo>
-      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 md:grid-cols-2">
+      <Corpo>
         <section>
           <h2 className="text-3xl font-bold">Praias</h2>
-          <p className="mt-3 text-lg">O guia de praias de {d.nome} está em revisão e será publicado aqui.</p>
-          <Link href="/praias" className={`${botaoLinha} mt-6`}>Sobre o guia de praias</Link>
+          <GuiaDoDestino tipo="praias" destino={d.slug} />
         </section>
-        <section>
+        <section className="mt-14">
           <h2 className="text-3xl font-bold">O que fazer</h2>
-          <p className="mt-3 text-lg">Passeios, gastronomia, cultura e atividades entram depois da mesma conferência.</p>
-          <Link href="/o-que-fazer" className={`${botaoLinha} mt-6`}>Ver os temas do guia</Link>
+          <GuiaDoDestino tipo="atracoes" destino={d.slug} />
         </section>
-      </div>
+      </Corpo>
     </>
   );
 }

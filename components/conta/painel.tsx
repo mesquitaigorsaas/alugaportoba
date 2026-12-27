@@ -109,8 +109,11 @@ export function Painel() {
 
   return (
     <>
-    {!bloqueada && (conta.role === "admin" || conta.role === "operator") && (
-      <p className="mb-10"><Link className={botaoEscuro} href="/admin">Aprovar anúncios e ver denúncias</Link></p>
+    {!bloqueada && conta.role !== "advertiser" && (
+      <p className="mb-10 flex flex-wrap gap-3">
+        {conta.role !== "editor" && <Link className={botaoEscuro} href="/admin">Aprovar anúncios e ver denúncias</Link>}
+        {conta.role !== "operator" && <Link className={botaoEscuro} href="/admin/guia">Editar o guia turístico</Link>}
+      </p>
     )}
     {!bloqueada && anunciante && <MeusAnuncios anunciante={anunciante.id} />}
     <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">

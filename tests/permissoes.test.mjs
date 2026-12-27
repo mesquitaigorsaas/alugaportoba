@@ -48,7 +48,7 @@ before(async () => {
 });
 
 test("dados iniciais: 4 destinos, 6 tipos, 18 itens e nenhum plano", async () => {
-  for (const [tabela, n] of [["destinations", 4], ["accommodation_categories", 6], ["amenities", 18], ["tourism_categories", 9], ["plans", 0]]) {
+  for (const [tabela, n] of [["destinations", 4], ["accommodation_categories", 6], ["amenities", 18], ["tourism_categories", 9], ["plans", 0], ["beaches", 27], ["attractions", 14]]) {
     feito(await visitante.from(tabela).select("id"), n);
   }
 });
@@ -124,10 +124,24 @@ test("conteúdo turístico: editor cuida, sem revisão não publica", async () =
   negado(await p.ana.c.from("beaches").insert(praia).select(), "anunciante criar praia");
   negado(await p.operador.c.from("beaches").insert(praia).select(), "operador criar praia");
   const [b] = feito(await p.editor.c.from("beaches").insert(praia).select());
-  feito(await visitante.from("beaches").select("id"), 0);
+  const daVisita = () => visitante.from("beaches").select("id").eq("id", b.id);
+  feito(await daVisita(), 0);
   negado(await p.editor.c.from("beaches").update({ status: "published" }).eq("id", b.id).select(), "publicar sem revisão");
   feito(await p.editor.c.from("beaches").update({ status: "published", reviewed_at: new Date().toISOString() }).eq("id", b.id).select());
-  feito(await visitante.from("beaches").select("id"));
+  feito(await daVisita());
+
+  const caminho = `${b.id}/${randomUUID()}.webp`;
+  const foto = new Blob([new Uint8Array(64)], { type: "image/webp" });
+  const enviar = (c, onde) => c.storage.from("turismo").upload(onde, foto, { contentType: foto.type });
+  for (const [quem, c] of [["anunciante", p.ana.c], ["operador", p.operador.c], ["visitante", visitante]]) {
+    assert.ok((await enviar(c, caminho)).error, `${quem} enviar foto do guia`);
+  }
+  assert.ok((await enviar(p.editor.c, "solta.webp")).error, "fora da pasta");
+  assert.ifError((await enviar(p.editor.c, caminho)).error);
+  const linha = { beach_id: b.id, alt_text: "Teste", credit: "Teste" };
+  negado(await p.editor.c.from("beach_images").insert({ ...linha, image_url: "https://exemplo.test/x.webp" }).select(), "endereço de fora");
+  feito(await p.editor.c.from("beach_images").insert({ ...linha, image_url: caminho }).select());
+  feito(await visitante.from("beach_images").select("id").eq("beach_id", b.id));
   negado(await p.editor.c.from("advertisers").select("id").eq("id", p.ana.anunciante), "editor ver anunciante");
 });
 

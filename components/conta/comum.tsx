@@ -100,6 +100,7 @@ export function useAcesso() {
     carregando: !acesso && !falhou,
     falhou,
     equipe: ativa && (acesso?.role === "admin" || acesso?.role === "operator"),
+    editor: ativa && (acesso?.role === "admin" || acesso?.role === "editor"),
     anunciante: ativa && acesso?.advertisers?.status === "active" ? acesso.advertisers.id : null,
   };
 }

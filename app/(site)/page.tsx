@@ -17,7 +17,7 @@ const passos = [
   ["Combine direto", "Tire dúvidas e feche com o anunciante pelo WhatsApp."],
 ];
 
-const temas = ["Passeios", "Natureza", "Gastronomia", "Cultura e história", "Vida noturna", "Em família", "Compras"];
+const temas = ["Passeios", "Natureza", "Cultura e história", "Vida noturna", "Atividades em família", "Experiências"];
 
 const vantagens = [
   ["Sem comissão sobre reservas", "O hóspede combina e paga direto a você."],
@@ -95,7 +95,7 @@ export default function Inicio() {
           <Image src={fotos.espelhoMata.src} alt={fotos.espelhoMata.alt} fill sizes="(min-width: 1024px) 65vw, 100vw" className="-z-10 object-cover" />
           <div className="absolute inset-0 -z-10 bg-linear-to-t from-tinta via-tinta/50 via-40% to-transparent to-75%" />
           <h2 className={`${h2} max-w-lg`}>Descubra as praias mais incríveis da região!</h2>
-          <p className="mt-3 max-w-lg text-lg">Um guia por destino, com acesso, estrutura e dicas de cada praia. Os textos estão em conferência antes de entrar no ar.</p>
+          <p className="mt-3 max-w-lg text-lg">Um guia por destino, com acesso, estrutura e dicas de cada praia.</p>
           <div><Link href="/praias" className={`${botaoSol} mt-6`}>Explorar guia de praias</Link></div>
         </div>
         <div className="flex flex-col rounded-3xl bg-mar-claro p-6 sm:p-10">
