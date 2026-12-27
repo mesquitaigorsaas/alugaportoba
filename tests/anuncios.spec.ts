@@ -46,7 +46,7 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   await page.goto("/conta/");
   await page.getByRole("link", { name: "Criar anúncio" }).click();
   await page.getByLabel("Nome da hospedagem").fill(nome);
-  await page.getByLabel("Destino").selectOption({ label: "Trancoso" });
+  await page.getByLabel("Destino", { exact: true }).selectOption({ label: "Trancoso" });
   await page.getByLabel("Tipo de hospedagem").selectOption({ label: "Pousada" });
   await page.getByLabel("Descrição").fill("Texto de exemplo usado só nos testes automáticos do site.");
   await page.getByLabel("Endereço ou localização").fill("Centro");
