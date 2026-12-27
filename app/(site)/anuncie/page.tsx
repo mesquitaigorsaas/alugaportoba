@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { botaoSol, Corpo, Topo } from "@/components/blocos";
+import { fotos } from "@/lib/fotos";
 import { linkWhatsApp } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Anuncie sua hospedagem" };
@@ -13,7 +14,7 @@ const vantagens = [
 export default function Anuncie() {
   return (
     <>
-      <Topo titulo="Sua hospedagem merece ser encontrada!">
+      <Topo titulo="Sua hospedagem merece ser encontrada!" foto={fotos.coqueiros}>
         <p>Para pousadas, hotéis, casas de temporada, apartamentos, flats, chalés e administradores de imóveis.</p>
         <a className={`${botaoSol} mt-6`} href={linkWhatsApp("Olá! Quero anunciar minha hospedagem no Aluga Porto.")}>Quero anunciar</a>
       </Topo>

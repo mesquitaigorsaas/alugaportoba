@@ -37,6 +37,7 @@ export function Rodape() {
             <li><a className={link} href={FACEBOOK}>Facebook</a></li>
             <li><Link className={link} href="/termos">Termos de uso</Link></li>
             <li><Link className={link} href="/privacidade">Política de privacidade</Link></li>
+            <li><Link className={link} href="/creditos">Créditos das fotos</Link></li>
           </ul>
         </nav>
       </div>

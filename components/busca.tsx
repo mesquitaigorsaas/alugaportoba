@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { categorias, destinos } from "@/lib/site";
 
-const campo = "mt-1 h-12 w-full rounded-lg border border-tinta/40 bg-white px-3 text-base";
+const campo = "mt-1 h-13 w-full rounded-xl border border-tinta/40 bg-white px-3 text-base";
 
 export function Busca({ destino = "", tipo = "" }: { destino?: string; tipo?: string }) {
   const router = useRouter();
@@ -21,7 +21,7 @@ export function Busca({ destino = "", tipo = "" }: { destino?: string; tipo?: st
   }
 
   return (
-    <form onSubmit={buscar} className="grid gap-4 rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgb(23_57_63/0.16)] sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-5">
+    <form onSubmit={buscar} className="grid gap-4 rounded-3xl bg-white p-5 shadow-[0_16px_50px_rgb(23_57_63/0.28)] sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-6">
       <label className="font-semibold">
         Destino
         <select name="destino" defaultValue={destino} className={campo}>
@@ -36,7 +36,7 @@ export function Busca({ destino = "", tipo = "" }: { destino?: string; tipo?: st
           {categorias.map((c) => <option key={c.slug} value={c.slug}>{c.nome}</option>)}
         </select>
       </label>
-      <button type="submit" className="h-12 rounded-lg bg-tinta px-8 font-semibold text-white hover:bg-mar">Buscar</button>
+      <button type="submit" className="h-13 rounded-xl bg-sol px-10 text-lg font-bold text-tinta transition-colors hover:bg-tinta hover:text-white">Buscar</button>
     </form>
   );
 }

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { CartoesDestinos, Corpo, Topo } from "@/components/blocos";
+import { fotos } from "@/lib/fotos";
 
 export const metadata: Metadata = { title: "Guia de praias" };
 
 export default function Praias() {
   return (
     <>
-      <Topo titulo="Guia de praias">
+      <Topo titulo="Guia de praias" foto={fotos.espelhoMata}>
         <p>Cada praia terá sua página, com descrição, como chegar, estrutura, dicas e hospedagens próximas.</p>
       </Topo>
       <Corpo>

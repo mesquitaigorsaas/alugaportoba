@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CartoesDestinos, Corpo, Topo } from "@/components/blocos";
+import { fotos } from "@/lib/fotos";
 
 export const metadata: Metadata = { title: "O que fazer" };
 
@@ -16,7 +17,7 @@ const temas = [
 export default function OQueFazer() {
   return (
     <>
-      <Topo titulo="O que fazer no Litoral Sul da Bahia">
+      <Topo titulo="O que fazer no Litoral Sul da Bahia" foto={fotos["porto-seguro"]}>
         <p>O guia será organizado por destino e pelos temas abaixo. As sugestões entram depois de conferidas.</p>
       </Topo>
       <Corpo>

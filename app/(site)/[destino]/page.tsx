@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { botaoEscuro, botaoLinha } from "@/components/blocos";
-import { CenaDestino } from "@/components/ilustracoes";
+import { botaoLinha, botaoSol, Topo } from "@/components/blocos";
+import { fotos } from "@/lib/fotos";
 import { destinos } from "@/lib/site";
 
 type Props = { params: Promise<{ destino: string }> };
@@ -27,16 +27,10 @@ export default async function PaginaDestino({ params }: Props) {
   const d = await buscar(params);
   return (
     <>
-      <div className="bg-mar-claro">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 md:py-16">
-          <div>
-            <h1 className="text-4xl font-bold sm:text-6xl">{d.nome}</h1>
-            <p className="mt-4 text-lg sm:text-xl">{d.resumo}</p>
-            <Link href={`/hospedagens?destino=${d.slug}`} className={`${botaoEscuro} mt-6`}>Buscar hospedagens</Link>
-          </div>
-          <CenaDestino slug={d.slug} className="aspect-[4/3] w-full rounded-2xl" />
-        </div>
-      </div>
+      <Topo titulo={d.nome} foto={fotos[d.slug]}>
+        <p>{d.resumo}</p>
+        <Link href={`/hospedagens?destino=${d.slug}`} className={`${botaoSol} mt-6`}>Buscar hospedagens</Link>
+      </Topo>
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 md:grid-cols-2">
         <section>
           <h2 className="text-3xl font-bold">Praias</h2>
