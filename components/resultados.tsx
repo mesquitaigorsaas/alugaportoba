@@ -137,7 +137,7 @@ export function Resultados() {
         {!pronta && <p className="text-lg">Buscando hospedagens…</p>}
         {pronta?.falhou && <Aviso tipo="erro">Não conseguimos buscar agora. Confira sua internet e tente de novo.</Aviso>}
         {pronta && !pronta.falhou && pronta.total === 0 && (
-          <p className="text-2xl font-semibold">Nenhum resultado para hospedagens até o momento!</p>
+          <p className="text-2xl font-semibold">Nenhum resultado referente à sua busca até o momento!</p>
         )}
         {pronta && pronta.total > 0 && (
           <h2 className="text-2xl font-semibold">{pronta.total === 1 ? "1 hospedagem encontrada" : `${pronta.total} hospedagens encontradas`}</h2>
