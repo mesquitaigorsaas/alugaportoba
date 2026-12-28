@@ -77,7 +77,7 @@ export const gruposDeItens = [
 ] as const;
 
 export const menu = [
-  { href: "/#destinos", nome: "Destinos" },
+  { href: "/hospedagens", nome: "Busque Hospedagem" },
   { href: "/#planos", nome: "Planos" },
   { href: "/praias", nome: "Guia de praias" },
   { href: "/o-que-fazer", nome: "O que fazer" },
