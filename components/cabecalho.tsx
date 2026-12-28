@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useState } from "react";
 import logo from "@/public/marca/logo.png";
 import { menu } from "@/lib/site";
+import { BotaoSair, useSessao } from "./conta/comum";
 
 export function Cabecalho() {
   const [aberto, setAberto] = useState(false);
+  const logado = Boolean(useSessao());
   const fechar = () => setAberto(false);
 
   return (
@@ -17,7 +19,7 @@ export function Cabecalho() {
           <Image src={logo} alt="Aluga Porto, Litoral Sul da Bahia" priority className="h-auto w-40 sm:w-48" />
         </Link>
 
-        <nav aria-label="Principal" className="hidden items-center gap-6 font-medium lg:flex">
+        <nav aria-label="Principal" className="hidden items-center gap-4 font-medium whitespace-nowrap lg:flex xl:gap-6">
           {menu.map((item) => (
             <Link key={item.href} href={item.href} className="hover:text-mar hover:underline hover:underline-offset-8">
               {item.nome}
@@ -26,7 +28,8 @@ export function Cabecalho() {
           <Link href="/anuncie" className="rounded-lg bg-sol px-4 py-2.5 font-semibold hover:bg-tinta hover:text-white">
             Anuncie aqui
           </Link>
-          <Link href="/conta" className="hover:text-mar hover:underline hover:underline-offset-8">Entrar</Link>
+          <Link href="/conta" className="hover:text-mar hover:underline hover:underline-offset-8">{logado ? "Minha conta" : "Entrar"}</Link>
+          {logado && <BotaoSair className="cursor-pointer hover:text-mar hover:underline hover:underline-offset-8" />}
         </nav>
 
         <button
@@ -51,8 +54,9 @@ export function Cabecalho() {
             Anuncie aqui
           </Link>
           <Link href="/conta" onClick={fechar} className="mt-3 block rounded-lg border border-tinta/30 px-4 py-3.5 text-center text-lg font-semibold">
-            Entrar
+            {logado ? "Minha conta" : "Entrar"}
           </Link>
+          {logado && <BotaoSair className="mt-3 block w-full rounded-lg border border-tinta/30 px-4 py-3.5 text-center text-lg font-semibold" />}
         </nav>
       )}
     </header>

@@ -69,8 +69,13 @@ test("cadastro, confirmação, login, edição e recuperação de senha", async 
   await expect(page.getByText("Dados salvos.")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Nome comercial")).toHaveValue("Pousada Renomeada");
-  await page.getByRole("button", { name: "Sair da conta" }).click();
-  await expect(page).toHaveURL(/\/conta\/entrar/);
+  // Logado, o menu mostra Sair no lugar de Entrar; sair volta ao início.
+  const topo = page.getByRole("banner");
+  await expect(topo.getByRole("link", { name: "Entrar" })).toHaveCount(0);
+  await expect(topo.getByRole("link", { name: "Minha conta" })).toBeVisible();
+  await topo.getByRole("button", { name: "Sair" }).click();
+  await expect(page.getByRole("heading", { name: "Encontre sua hospedagem perfeita!" })).toBeVisible();
+  await expect(topo.getByRole("link", { name: "Entrar" })).toBeVisible();
   await page.goto("/conta/");
   await expect(page).toHaveURL(/\/conta\/entrar/);
 
@@ -88,6 +93,7 @@ test("cadastro, confirmação, login, edição e recuperação de senha", async 
   await expect(page.getByText("Sua senha foi alterada.")).toBeVisible();
   await page.getByRole("link", { name: "Ir para minha conta" }).click();
   await page.getByRole("button", { name: "Sair da conta" }).click();
+  await expect(page.getByRole("heading", { name: "Encontre sua hospedagem perfeita!" })).toBeVisible();
 
   await entrar(page, senha);
   await expect(page.getByText("E-mail ou senha incorretos.")).toBeVisible();

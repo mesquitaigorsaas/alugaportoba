@@ -37,7 +37,7 @@ export default function Inicio() {
         <div className={`${largura} relative pt-12 sm:pt-16 lg:pt-16`}>
           <h1 className="max-w-2xl text-[2.75rem] leading-[1.02] font-bold sm:text-7xl">Encontre sua hospedagem perfeita!</h1>
           <p className="mt-5 max-w-xl text-lg sm:text-xl">
-            Pousadas, hotéis, casas de temporada e apartamentos em Porto Seguro, Arraial d’Ajuda, Trancoso e Caraíva. Você fala direto com quem recebe.
+            Pousadas, hotéis, casas de temporada e apartamentos em Porto Seguro, Arraial d’Ajuda, Trancoso e Caraíva. Você fala direto com quem te recebe.
           </p>
           <Image src={cabralzinho} alt="Cabralzinho, mascote do Aluga Porto, de óculos escuros em uma cadeira de praia, com um coco na mão" priority className="relative z-10 mt-2 ml-auto h-72 w-auto sm:h-96 lg:absolute lg:right-6 lg:bottom-[5.25rem] lg:mt-0 lg:h-[27rem]" />
           <div className="relative -mt-11 translate-y-10 text-tinta lg:mt-20"><Busca /></div>

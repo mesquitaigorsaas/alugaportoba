@@ -8,7 +8,7 @@ import { linkWhatsApp } from "@/lib/site";
 import { lerTelefone, mostrarTelefone, supabase } from "@/lib/supabase";
 import { MeusAnuncios } from "../anuncios/meus";
 import { botaoEscuro, botaoLinha } from "../blocos";
-import { AindaFechado, Aviso, Campo, Enviar, formulario, linkTexto, useSessao } from "./comum";
+import { AindaFechado, Aviso, BotaoSair, Campo, Enviar, formulario, linkTexto, useSessao } from "./comum";
 
 type Conta = {
   name: string;
@@ -66,9 +66,7 @@ export function Painel() {
   if (!supabase) return <AindaFechado />;
   const banco = supabase;
 
-  const sair = (
-    <button type="button" className={botaoLinha} onClick={() => banco.auth.signOut({ scope: "local" })}>Sair da conta</button>
-  );
+  const sair = <BotaoSair className={botaoLinha}>Sair da conta</BotaoSair>;
 
   if (falhou) {
     return <div className={formulario}><Aviso tipo="erro">Não conseguimos abrir seus dados. Recarregue a página.</Aviso>{sair}</div>;

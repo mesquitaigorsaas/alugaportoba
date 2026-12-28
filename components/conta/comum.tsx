@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { linkWhatsApp } from "@/lib/site";
-import { supabase } from "@/lib/supabase";
+import { enderecoDoSite, supabase } from "@/lib/supabase";
 import { botaoEscuro } from "../blocos";
 
 /** undefined enquanto verifica, null sem sessão. */
@@ -17,6 +17,17 @@ export function useSessao() {
     return () => data.subscription.unsubscribe();
   }, []);
   return sessao;
+}
+
+/** Encerra a conta neste aparelho e volta ao início, recarregando para não deixar dados na tela. */
+export function BotaoSair({ className, children = "Sair" }: { className: string; children?: React.ReactNode }) {
+  const [falhou, setFalhou] = useState(false);
+  async function sair() {
+    const { error } = (await supabase?.auth.signOut({ scope: "local" })) ?? { error: null };
+    if (error) setFalhou(true);
+    else window.location.assign(enderecoDoSite("/"));
+  }
+  return <button type="button" className={className} onClick={sair}>{falhou ? "Não saiu, tente de novo" : children}</button>;
 }
 
 export function Campo({ rotulo, ajuda, ...props }: { rotulo: string; ajuda?: string } & React.ComponentProps<"input">) {
