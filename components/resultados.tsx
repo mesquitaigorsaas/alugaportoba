@@ -1,15 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CartaoDaHospedagem } from "@/components/anuncios/cartao";
-import { botaoEscuro, botaoLinha } from "@/components/blocos";
+import { botaoLinha } from "@/components/blocos";
 import { Aviso } from "@/components/conta/comum";
 import { FaixaPreco, lerFaixa, PRECO_MAXIMO } from "@/components/faixa-preco";
 import { CAMPOS_CARTAO, type Cartao } from "@/lib/anuncios";
 import { exemplos } from "@/lib/anuncio-exemplo";
-import { categorias, destinos, gruposDeItens, linkWhatsApp } from "@/lib/site";
+import { categorias, destinos, gruposDeItens } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 
 const POR_PAGINA = 12;
@@ -54,7 +53,6 @@ export function Resultados() {
   const destino = destinos.find((d) => d.slug === filtros.get("destino"));
   const tipo = categorias.find((c) => c.slug === filtros.get("tipo"));
   const marcados = lerItens(filtros.get("itens"));
-  const busca = [tipo?.nome.toLowerCase() ?? "hospedagens", destino && `em ${destino.nome}`].filter(Boolean).join(" ");
 
   useEffect(() => {
     let ativo = true;
@@ -139,16 +137,7 @@ export function Resultados() {
         {!pronta && <p className="text-lg">Buscando hospedagens…</p>}
         {pronta?.falhou && <Aviso tipo="erro">Não conseguimos buscar agora. Confira sua internet e tente de novo.</Aviso>}
         {pronta && !pronta.falhou && pronta.total === 0 && (
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold">Nenhum resultado para {busca}</h2>
-            <p className="mt-3 text-lg">
-              {chave ? "Tente outro destino, outro tipo ou marque menos itens." : "Ainda não há anúncios publicados no novo site."} Se quiser ajuda para encontrar um lugar, fale com a gente pelo WhatsApp.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a className={botaoEscuro} href={linkWhatsApp(`Olá! Vim pelo site Aluga Porto e procuro ${busca}.`)}>Pedir ajuda no WhatsApp</a>
-              {chave && <Link className={botaoLinha} href="/hospedagens">Limpar filtros</Link>}
-            </div>
-          </div>
+          <p className="text-2xl font-semibold">Nenhum resultado para hospedagens até o momento!</p>
         )}
         {pronta && pronta.total > 0 && (
           <h2 className="text-2xl font-semibold">{pronta.total === 1 ? "1 hospedagem encontrada" : `${pronta.total} hospedagens encontradas`}</h2>

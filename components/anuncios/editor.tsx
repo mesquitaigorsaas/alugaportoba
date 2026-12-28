@@ -184,8 +184,9 @@ export function EditorAnuncio() {
         </div>
         <label className="block font-semibold">
           Descrição
-          <textarea name="descricao" defaultValue={atual?.description ?? ""} maxLength={6000} rows={8} className={`${caixa} py-3 font-normal`} />
+          <textarea name="descricao" defaultValue={atual?.description ?? ""} maxLength={6000} rows={8} aria-describedby="dica-descricao" className={`${caixa} py-3 font-normal`} />
         </label>
+        <p id="dica-descricao" className="-mt-3 text-base">Comece dizendo por que vale a pena ficar aí. Depois, separe por assunto: escreva um título curto em uma linha, como “Café da manhã”, o texto na linha de baixo e deixe uma linha em branco antes do próximo. O site monta as colunas com ícones.</p>
         <Campo rotulo="Endereço ou localização aproximada" name="endereco" defaultValue={atual?.address ?? ""} maxLength={200} ajuda="Aparece para todos. Se preferir, informe só o bairro ou um ponto de referência." />
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           <Campo rotulo="Hóspedes" name="hospedes" type="number" inputMode="numeric" min={1} max={1000} defaultValue={atual?.guest_capacity ?? ""} />

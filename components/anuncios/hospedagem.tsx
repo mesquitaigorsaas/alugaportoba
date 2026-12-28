@@ -1,24 +1,31 @@
 "use client";
 
+import { Bath, BedDouble, CalendarCheck, HandCoins, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CAMPOS_ANUNCIO, situacoes, textoDoPreco, type Anuncio } from "@/lib/anuncios";
 import { exemplos, SLUG_EXEMPLO } from "@/lib/anuncio-exemplo";
+import { separarDescricao } from "@/lib/descricao";
 import { gruposDeItens, linkWhatsApp } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import { botaoEscuro, botaoLinha, botaoSol } from "../blocos";
-import { Certo } from "../icones";
 import { Aviso, linkTexto } from "../conta/comum";
 import { Denuncia } from "./denuncia";
 import { Galeria } from "./galeria";
+import { IconeDoAssunto, IconeDoItem } from "./icones-itens";
 
 type Contato = { business_name: string; whatsapp: string };
 type Pagina = { chave: string; anuncio: Anuncio | null; contato: Contato | null; falhou: boolean };
 
 const MENSAGEM = "Olá! Encontrei sua hospedagem no Aluga Porto e gostaria de saber mais informações sobre disponibilidade, valores e reservas.";
 
-const contar = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+const titulosDosGrupos = { amenity: "Tudo para a sua estadia", accessibility: "Acessibilidade" };
+const vantagens = [
+  { Icone: MessageCircle, texto: "Fale direto com quem te recebe" },
+  { Icone: HandCoins, texto: "Sem comissão do Aluga Porto na reserva" },
+  { Icone: CalendarCheck, texto: "Confirme preço e datas antes de pagar" },
+];
 
 export function Hospedagem() {
   const chave = useSearchParams().get("h") ?? "";
@@ -77,10 +84,11 @@ function Detalhes({ a, contato, exemplo = false }: { a: Anuncio; contato: Contat
   const cidade = a.destinations.slug === "porto-seguro" ? "" : ", Porto Seguro";
   const mapa = exemplo ? `${a.destinations.name}${cidade}, Bahia` : `${a.address}, ${a.destinations.name}, Bahia`;
   const dados = [
-    a.guest_capacity && `Até ${contar(a.guest_capacity, "hóspede", "hóspedes")}`,
-    a.bedrooms && contar(a.bedrooms, "quarto", "quartos"),
-    a.bathrooms && contar(a.bathrooms, "banheiro", "banheiros"),
-  ].filter(Boolean);
+    { Icone: Users, n: a.guest_capacity, nome: a.guest_capacity === 1 ? "hóspede" : "hóspedes", antes: "Até " },
+    { Icone: BedDouble, n: a.bedrooms, nome: a.bedrooms === 1 ? "quarto" : "quartos" },
+    { Icone: Bath, n: a.bathrooms, nome: a.bathrooms === 1 ? "banheiro" : "banheiros" },
+  ].filter((d) => d.n);
+  const { abertura, partes } = separarDescricao(a.description);
 
   return (
     <article className="space-y-10">
@@ -91,32 +99,9 @@ function Detalhes({ a, contato, exemplo = false }: { a: Anuncio; contato: Contat
         <h1 className="mt-2 text-4xl leading-[1.05] font-bold break-words sm:text-6xl">{a.title}</h1>
       </header>
       <Galeria titulo={a.title} fotos={a.accommodation_images} />
+      {/* No celular, o preço e o contato vêm logo depois das fotos. */}
       <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr]">
-        <div className="min-w-0 space-y-10 text-lg">
-          {dados.length > 0 && <p className="text-xl font-semibold">{dados.join(", ")}</p>}
-          {a.description && (
-            <section>
-              <h2 className="text-3xl font-bold">Sobre a hospedagem</h2>
-              <p className="mt-3 break-words whitespace-pre-line">{a.description}</p>
-            </section>
-          )}
-          {gruposDeItens.filter((g) => a.amenities.some((c) => c.kind === g.tipo)).map((g) => (
-            <section key={g.tipo}>
-              <h2 className="text-3xl font-bold">{g.nome}</h2>
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {a.amenities.filter((c) => c.kind === g.tipo).map((c) => <li key={c.id} className="flex items-center gap-3"><Certo />{c.name}</li>)}
-              </ul>
-            </section>
-          ))}
-          {a.address && (
-            <section>
-              <h2 className="text-3xl font-bold">Onde fica</h2>
-              <p className="mt-3 break-words">{a.address}, {a.destinations.name}</p>
-              <a className={`${botaoLinha} mt-4`} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapa)}`}>Procurar no mapa</a>
-            </section>
-          )}
-        </div>
-        <aside className="h-fit rounded-3xl bg-areia p-6 lg:sticky lg:top-28">
+        <aside className="h-fit rounded-3xl bg-areia p-6 lg:sticky lg:top-28 lg:order-last">
           <p className="text-2xl font-bold">{textoDoPreco(a)}</p>
           {exemplo && <ContatoDeExemplo nome={a.title} />}
           {!exemplo && <p className="mt-2">{a.price_type === "on_request" ? "Peça os valores ao anunciante." : "Valor de referência."} Confirme preço e datas antes de reservar.</p>}
@@ -132,8 +117,54 @@ function Detalhes({ a, contato, exemplo = false }: { a: Anuncio; contato: Contat
               </a>
             </>
           )}
+          <ul className="mt-6 space-y-3 border-t border-tinta/20 pt-5">
+            {vantagens.map(({ Icone, texto }) => <li key={texto} className="flex items-center gap-3 font-semibold"><Icone aria-hidden="true" className="size-6 shrink-0 text-mar" strokeWidth={1.75} />{texto}</li>)}
+          </ul>
           <p className="mt-5 text-base">{exemplo && "Nos anúncios reais: "}A negociação e o pagamento são feitos direto com o anunciante. O Aluga Porto não recebe reservas nem pagamentos.</p>
         </aside>
+        <div className="min-w-0 space-y-12 text-lg">
+          {dados.length > 0 && (
+            <ul className="flex flex-wrap gap-x-10 gap-y-4 border-y border-tinta/20 py-5">
+              {dados.map(({ Icone, n, nome, antes }) => (
+                <li key={nome} className="flex items-center gap-3 text-xl font-bold"><Icone aria-hidden="true" className="size-7 shrink-0 text-mar" strokeWidth={1.75} />{antes}{n} {nome}</li>
+              ))}
+            </ul>
+          )}
+          {a.description && (
+            <section>
+              <h2 className="text-3xl font-bold">Conheça a hospedagem</h2>
+              {abertura && <p className="mt-4 text-xl leading-relaxed break-words whitespace-pre-line">{abertura}</p>}
+              {partes.length > 0 && (
+                <div className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+                  {partes.map((p, i) => (
+                    <div key={i} className="flex gap-4 sm:odd:last:col-span-full">
+                      <IconeDoAssunto titulo={p.titulo} />
+                      <div className="min-w-0">
+                        <h3 className="text-xl font-bold break-words">{p.titulo}</h3>
+                        <p className="mt-1 break-words whitespace-pre-line">{p.texto}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+          {gruposDeItens.filter((g) => a.amenities.some((c) => c.kind === g.tipo)).map((g) => (
+            <section key={g.tipo}>
+              <h2 className="text-3xl font-bold">{titulosDosGrupos[g.tipo]}</h2>
+              <ul className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+                {a.amenities.filter((c) => c.kind === g.tipo).map((c) => <li key={c.id} className="flex items-center gap-3 font-semibold"><IconeDoItem slug={c.slug} /><span className="min-w-0">{c.name}</span></li>)}
+              </ul>
+            </section>
+          ))}
+          {a.address && (
+            <section>
+              <h2 className="text-3xl font-bold">Onde você vai ficar</h2>
+              <p className="mt-3 break-words">{a.address}, {a.destinations.name}</p>
+              <a className={`${botaoLinha} mt-4`} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapa)}`}>Procurar no mapa</a>
+            </section>
+          )}
+        </div>
       </div>
       {a.status === "published" && !exemplo && <Denuncia anuncio={a.id} />}
     </article>
