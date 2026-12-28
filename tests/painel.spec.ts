@@ -121,9 +121,9 @@ test("painel: anunciante sem conta, destaque, exclusão, destinos, planos e equi
   await expect(visitante.getByRole("link", { name: "Garantir minha vaga" })).toHaveAttribute("href", /90%20dias/);
   await visitante.getByRole("link", { name: "Planos", exact: true }).click();
   await expect(visitante.getByRole("heading", { name: "Pague um valor fixo" })).toBeInViewport();
-  await expect(visitante.getByText("R$ 299,90")).toBeVisible();
+  await expect(visitante.locator("#planos").getByText("R$ 299,90", { exact: true })).toBeVisible();
   await visitante.getByText("Trimestral", { exact: true }).click();
-  await expect(visitante.getByText("R$ 179,90")).toBeVisible();
+  await expect(visitante.locator("#planos").getByText("R$ 179,90", { exact: true })).toBeVisible();
   await expect(visitante.getByRole("link", { name: "Quero o Destaque" })).toHaveAttribute("href", /plano%20Destaque.*trimestral/);
   await menu("Planos");
   const destaque = page.getByRole("form", { name: "Plano Destaque" });
@@ -133,7 +133,7 @@ test("painel: anunciante sem conta, destaque, exclusão, destinos, planos e equi
   await semRolagem("planos");
   await visitante.reload();
   await visitante.getByText("Trimestral", { exact: true }).click();
-  await expect(visitante.getByText("R$ 189,90")).toBeVisible();
+  await expect(visitante.locator("#planos").getByText("R$ 189,90", { exact: true })).toBeVisible();
   await visitante.setViewportSize({ width: 360, height: 740 });
   expect(await visitante.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await visitante.screenshot({ path: "telas/inicio-celular.png", fullPage: true });
