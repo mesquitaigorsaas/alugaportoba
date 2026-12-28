@@ -1,4 +1,6 @@
 export const WHATSAPP = "557320007871";
+export const RESPONSAVEL = "Igor Mesquita";
+export const EMAIL = "alugaportoba@gmail.com";
 export const INSTAGRAM = "https://www.instagram.com/aluga_porto/";
 export const FACEBOOK = "https://www.facebook.com/alugaportoba";
 

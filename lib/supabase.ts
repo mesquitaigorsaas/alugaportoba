@@ -14,7 +14,7 @@ export function enderecoDoSite(caminho: string) {
   return `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${caminho}`;
 }
 
-export const VERSAO_TERMOS = "minuta-2026-12-26";
+export const VERSAO_TERMOS = "minuta-2026-12-28";
 export const SENHA_MINIMA = 8;
 
 const mensagens: Record<string, string> = {
