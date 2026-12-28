@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { botaoClaro, botaoEscuro, botaoSol, CartoesDestinos } from "@/components/blocos";
+import { botaoClaro, botaoSol, CartoesDestinos } from "@/components/blocos";
 import { Busca } from "@/components/busca";
 import { Destaques } from "@/components/anuncios/destaques";
 import { CartoesDosPlanos } from "@/components/planos";
-import { Certo, IconeTipo, Seta } from "@/components/icones";
+import { Promocao } from "@/components/promocao";
+import { Certo } from "@/components/icones";
 import { fotos } from "@/lib/fotos";
-import { categorias, linkWhatsApp } from "@/lib/site";
+import { linkWhatsApp } from "@/lib/site";
 import cabralzinho from "@/public/marca/cabralzinho-praia.webp";
 import cabralzinhoCelular from "@/public/marca/cabralzinho-celular.webp";
 
@@ -18,8 +19,6 @@ const passos = [
   ["Veja os detalhes", "Fotos, comodidades e localização na página de cada hospedagem."],
   ["Combine direto", "Tire dúvidas e feche com o anunciante pelo WhatsApp."],
 ];
-
-const temas = ["Passeios", "Natureza", "Cultura e história", "Vida noturna", "Atividades em família", "Experiências"];
 
 const vantagens = [
   ["Sem comissão sobre reservas", "O hóspede combina e paga direto a você."],
@@ -55,22 +54,6 @@ export default function Inicio() {
 
       <Destaques />
 
-      <section className="bg-areia">
-        <div className={`${largura} py-16 sm:py-24`}>
-          <h2 className={`${h2} max-w-2xl`}>Que tipo de lugar combina com a sua viagem?</h2>
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-3">
-            {categorias.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/hospedagens?tipo=${c.slug}`} className="group flex h-full flex-col justify-between gap-6 rounded-2xl bg-white p-4 transition-colors hover:bg-mar hover:text-white sm:p-6">
-                  <IconeTipo slug={c.slug} className="size-10 text-mar group-hover:text-sol sm:size-12" />
-                  <span className="flex items-end justify-between gap-2 text-lg leading-tight font-semibold sm:text-xl">{c.nome}<Seta className="size-5 shrink-0" /></span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       <section className="overflow-hidden bg-mar text-white">
         <div className={`${largura} grid items-end gap-10 pt-16 sm:pt-24 lg:grid-cols-[1.1fr_1fr]`}>
           <div className="lg:pb-24">
@@ -94,23 +77,6 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section className={`${largura} grid gap-4 py-16 sm:py-24 lg:grid-cols-[1.7fr_1fr] lg:gap-5`}>
-        <div className="relative isolate flex min-h-112 flex-col justify-end overflow-hidden rounded-3xl p-6 text-white sm:min-h-136 sm:p-10">
-          <Image src={fotos.espelhoMata.src} alt={fotos.espelhoMata.alt} fill sizes="(min-width: 1024px) 65vw, 100vw" className="-z-10 object-cover" />
-          <div className="absolute inset-0 -z-10 bg-linear-to-t from-tinta via-tinta/50 via-40% to-transparent to-75%" />
-          <h2 className={`${h2} max-w-lg`}>Descubra as praias mais incríveis da região!</h2>
-          <p className="mt-3 max-w-lg text-lg">Um guia por destino, com acesso, estrutura e dicas de cada praia.</p>
-          <div><Link href="/praias" className={`${botaoSol} mt-6`}>Explorar guia de praias</Link></div>
-        </div>
-        <div className="flex flex-col rounded-3xl bg-mar-claro p-6 sm:p-10">
-          <h2 className="text-3xl leading-tight font-bold">E o que fazer além da praia?</h2>
-          <ul className="mt-6 mb-8 grid grid-cols-2 gap-x-6 lg:grid-cols-1">
-            {temas.map((t) => <li key={t} className="border-b border-tinta/15 py-2.5 text-lg font-medium">{t}</li>)}
-          </ul>
-          <Link href="/o-que-fazer" className={`${botaoEscuro} mt-auto`}>Ver o que fazer</Link>
-        </div>
-      </section>
-
       <section className="bg-tinta text-white">
         <div className="grid lg:grid-cols-2">
           <div className="px-4 py-16 sm:px-6 sm:py-24 lg:ml-auto lg:w-full lg:max-w-[36rem] lg:pr-14">
@@ -129,8 +95,9 @@ export default function Inicio() {
               <a href={linkWhatsApp("Olá! Quero anunciar minha hospedagem no Aluga Porto.")} className={botaoClaro}>Falar no WhatsApp</a>
             </div>
           </div>
-          <div className="relative min-h-72 sm:min-h-96">
+          <div className="relative flex min-h-72 flex-col justify-end px-4 pt-48 pb-8 sm:min-h-96 sm:px-6 lg:justify-center lg:px-14 lg:py-16">
             <Image src={fotos.coqueiros.src} alt={fotos.coqueiros.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <div className="relative"><Promocao /></div>
           </div>
         </div>
       </section>

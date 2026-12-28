@@ -117,7 +117,9 @@ test("painel: anunciante sem conta, destaque, exclusão, destinos, planos e equi
 
   // O preço salvo no painel é o que aparece na página inicial.
   await visitante.goto("/");
-  await visitante.getByRole("link", { name: "Planos" }).click();
+  await expect(visitante.getByRole("heading", { name: "90 dias grátis para os 20 primeiros anunciantes" })).toBeVisible();
+  await expect(visitante.getByRole("link", { name: "Garantir minha vaga" })).toHaveAttribute("href", /90%20dias/);
+  await visitante.getByRole("link", { name: "Planos", exact: true }).click();
   await expect(visitante.getByRole("heading", { name: "Pague um valor fixo" })).toBeInViewport();
   await expect(visitante.getByText("R$ 299,90")).toBeVisible();
   await visitante.getByText("Trimestral", { exact: true }).click();
