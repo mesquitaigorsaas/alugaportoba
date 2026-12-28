@@ -20,9 +20,9 @@ export function Galeria({ titulo, fotos }: { titulo: string; fotos: Foto[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-4 gap-2 overflow-hidden rounded-3xl sm:gap-3">
+      <ul className={`grid gap-2 overflow-hidden rounded-3xl sm:gap-3 ${lista.length === 4 ? "grid-cols-3" : "grid-cols-4"}`}>
         {lista.slice(0, 5).map((f, i) => (
-          <li key={f.id} className={i === 0 ? "col-span-4 aspect-4/3 sm:aspect-2/1" : "aspect-square sm:aspect-4/3"}>
+          <li key={f.id} className={i === 0 ? "col-span-full aspect-4/3 sm:aspect-2/1" : "aspect-square sm:aspect-4/3"}>
             <button type="button" onClick={() => abrir(i)} aria-label={`Ampliar ${alt(i)}`} className="relative block size-full bg-mar-claro">
               <Image src={enderecoDaFoto(f.image_url)} alt="" fill priority={i === 0} sizes={i === 0 ? "(min-width: 1152px) 72rem, 100vw" : "25vw"} className="object-cover" />
               {i === 4 && lista.length > 5 && <span className="absolute inset-0 flex items-center justify-center bg-tinta/70 text-xl font-bold text-white">+{lista.length - 5}</span>}

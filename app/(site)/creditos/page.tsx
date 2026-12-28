@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Corpo, Topo } from "@/components/blocos";
-import { fotos, type Foto } from "@/lib/fotos";
+import { fotos, fotosDoExemplo, type Foto } from "@/lib/fotos";
 import { fotosDoGuia } from "@/lib/fotos-guia";
 import { arquivoDoGuia } from "@/lib/guia";
 
@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: "Créditos das fotos" };
 
 const todas = [
   ...Object.values<Foto>(fotos),
+  ...fotosDoExemplo,
   ...Object.values(fotosDoGuia).map((f) => ({ ...f, src: arquivoDoGuia(`${f.arquivo}-p`) })),
 ];
 

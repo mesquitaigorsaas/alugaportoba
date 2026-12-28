@@ -149,14 +149,17 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   expect(erros).toEqual([]);
 });
 
-test("anúncio de exemplo: aparece nos 4 destinos, avisa que não existe e não tem contato", async ({ page }) => {
+test("anúncio de exemplo: aparece nos 4 destinos, avisa que não existe e não abre conversa", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   for (const destino of ["porto-seguro", "arraial-dajuda", "trancoso", "caraiva"]) {
     await page.goto(`/hospedagens/?destino=${destino}&itens=elevador,vaga-especial`);
     await expect(page.getByText("Anúncio de exemplo", { exact: true })).toHaveCount(1);
     await page.getByRole("link", { name: "Pousada Exemplo" }).click();
     await expect(page.getByText("Esta hospedagem não existe e não aceita reservas.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Procurar no mapa" })).toHaveAttribute("href", /maps\/search.*Porto%20Seguro/);
     await expect(page.getByRole("link", { name: "Consultar disponibilidade" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Consultar disponibilidade" }).click();
+    await expect(page.getByText("Este é um exemplo. Em um anúncio real")).toBeVisible();
     await expect(page.getByText("Denunciar este anúncio")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   }

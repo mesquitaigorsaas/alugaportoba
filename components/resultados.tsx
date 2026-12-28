@@ -163,7 +163,7 @@ export function Resultados() {
         <section className="border-t border-tinta/20 pt-10">
           <h2 className="text-3xl font-bold">Veja como fica um anúncio</h2>
           <p className="mt-3 max-w-2xl text-lg">{destino ? "Este é um exemplo" : "Estes são exemplos"} para quem quer anunciar. A hospedagem não existe e não aceita reservas.</p>
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {exemplos.filter((e) => !destino || e.destinations.slug === destino.slug).map((e) => <CartaoDaHospedagem key={e.id} a={e} exemplo />)}
           </ul>
         </section>

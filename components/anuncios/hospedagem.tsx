@@ -73,6 +73,9 @@ function DoBanco({ chave }: { chave: string }) {
 }
 
 function Detalhes({ a, contato, exemplo = false }: { a: Anuncio; contato: Contato | null; exemplo?: boolean }) {
+  // "Centro" traria uma lista de pousadas reais; o exemplo abre só a localidade.
+  const cidade = a.destinations.slug === "porto-seguro" ? "" : ", Porto Seguro";
+  const mapa = exemplo ? `${a.destinations.name}${cidade}, Bahia` : `${a.address}, ${a.destinations.name}, Bahia`;
   const dados = [
     a.guest_capacity && `Até ${contar(a.guest_capacity, "hóspede", "hóspedes")}`,
     a.bedrooms && contar(a.bedrooms, "quarto", "quartos"),
@@ -109,18 +112,13 @@ function Detalhes({ a, contato, exemplo = false }: { a: Anuncio; contato: Contat
             <section>
               <h2 className="text-3xl font-bold">Onde fica</h2>
               <p className="mt-3 break-words">{a.address}, {a.destinations.name}</p>
-              <a className={`${botaoLinha} mt-4`} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.address}, ${a.destinations.name}, Bahia`)}`}>Procurar no mapa</a>
+              <a className={`${botaoLinha} mt-4`} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapa)}`}>Procurar no mapa</a>
             </section>
           )}
         </div>
         <aside className="h-fit rounded-3xl bg-areia p-6 lg:sticky lg:top-28">
           <p className="text-2xl font-bold">{textoDoPreco(a)}</p>
-          {exemplo && (
-            <>
-              <p className="mt-2">Valor de exemplo. Em um anúncio real, aqui fica o botão para o visitante chamar o anunciante no WhatsApp.</p>
-              <Link href="/anuncie" className={`${botaoSol} mt-4 w-full`}>Anunciar minha hospedagem</Link>
-            </>
-          )}
+          {exemplo && <ContatoDeExemplo nome={a.title} />}
           {!exemplo && <p className="mt-2">{a.price_type === "on_request" ? "Peça os valores ao anunciante." : "Valor de referência."} Confirme preço e datas antes de reservar.</p>}
           {contato && (
             <>
@@ -139,5 +137,20 @@ function Detalhes({ a, contato, exemplo = false }: { a: Anuncio; contato: Contat
       </div>
       {a.status === "published" && !exemplo && <Denuncia anuncio={a.id} />}
     </article>
+  );
+}
+
+function ContatoDeExemplo({ nome }: { nome: string }) {
+  const [clicou, setClicou] = useState(false);
+  return (
+    <>
+      <p className="mt-2">Valor de referência. Confirme preço e datas antes de reservar.</p>
+      <p className="mt-5">Anunciante: <strong>{nome}</strong> (fictício)</p>
+      <button type="button" onClick={() => setClicou(true)} className={`${botaoSol} mt-4 w-full`}>Consultar disponibilidade pelo WhatsApp</button>
+      <div role="status">
+        {clicou && <p className="mt-3 rounded-xl bg-white p-4">Este é um exemplo. Em um anúncio real, a conversa com o anunciante abriria agora no WhatsApp, já com uma mensagem pronta.</p>}
+      </div>
+      <Link href="/anuncie" className={`${botaoLinha} mt-3 w-full`}>Anunciar minha hospedagem</Link>
+    </>
   );
 }
