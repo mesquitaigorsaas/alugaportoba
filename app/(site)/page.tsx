@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { botaoClaro, botaoEscuro, botaoSol, CartoesDestinos } from "@/components/blocos";
 import { Busca } from "@/components/busca";
+import { Destaques } from "@/components/anuncios/destaques";
+import { CartoesDosPlanos } from "@/components/planos";
 import { Certo, IconeTipo, Seta } from "@/components/icones";
 import { fotos } from "@/lib/fotos";
 import { categorias, linkWhatsApp } from "@/lib/site";
@@ -43,13 +45,15 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section id="destinos" className={`${largura} pt-24 pb-16 sm:pt-28 sm:pb-24`}>
+      <section id="destinos" className={`lg:scroll-mt-22 ${largura} pt-24 pb-16 sm:pt-28 sm:pb-24`}>
         <div className="mb-8 max-w-2xl sm:mb-10">
           <h2 className={h2}>Quatro destinos, um litoral inteiro para viver</h2>
           <p className="mt-4 text-lg">Da Cidade Histórica de Porto Seguro ao rio de Caraíva. Qual é o seu?</p>
         </div>
         <CartoesDestinos />
       </section>
+
+      <Destaques />
 
       <section className="bg-areia">
         <div className={`${largura} py-16 sm:py-24`}>
@@ -128,6 +132,14 @@ export default function Inicio() {
           <div className="relative min-h-72 sm:min-h-96">
             <Image src={fotos.coqueiros.src} alt={fotos.coqueiros.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
+        </div>
+      </section>
+
+      <section id="planos" className="-scroll-mt-4 bg-mar-claro">
+        <div className={`${largura} py-16 sm:py-24`}>
+          <h2 className={`${h2} max-w-3xl`}>Pague um valor fixo. O valor da reserva é todo seu.</h2>
+          <p className="mt-4 max-w-2xl text-lg sm:text-xl">Escolha o plano, publique sua hospedagem e receba os interessados direto no seu WhatsApp.</p>
+          <CartoesDosPlanos />
         </div>
       </section>
     </>

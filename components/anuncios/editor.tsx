@@ -25,7 +25,8 @@ function Escolha({ rotulo, children, ...props }: { rotulo: string } & React.Comp
 type Listas = { destinos: Item[]; tipos: Item[]; comodidades: Comodidade[] };
 
 export function EditorAnuncio() {
-  const id = useSearchParams().get("id");
+  const busca = useSearchParams();
+  const id = busca.get("id");
   const router = useRouter();
   const acesso = useAcesso();
   const [listas, setListas] = useState<Listas | null>(null);
@@ -35,6 +36,8 @@ export function EditorAnuncio() {
   const [aviso, setAviso] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [tipoPreco, setTipoPreco] = useState<TipoPreco | null>(null);
+  // A equipe também cria anúncios em nome de um anunciante.
+  const dono = (acesso.equipe && busca.get("anunciante")) || acesso.anunciante;
   const pode = acesso.equipe || acesso.anunciante !== null;
 
   useEffect(() => {
@@ -67,11 +70,17 @@ export function EditorAnuncio() {
 
   if (!supabase) return <AindaFechado />;
   const banco = supabase;
-  const voltar = <p className="mt-6"><Link className={linkTexto} href="/conta">Voltar para minha conta</Link></p>;
+  const voltar = (
+    <p className="mt-6">
+      {acesso.equipe
+        ? <Link className={linkTexto} href="/admin/anuncios">Voltar para os anúncios</Link>
+        : <Link className={linkTexto} href="/conta">Voltar para minha conta</Link>}
+    </p>
+  );
   if (falhou || acesso.falhou) return <><Aviso tipo="erro">Não conseguimos abrir este anúncio. Recarregue a página.</Aviso>{voltar}</>;
   const atual = id ? anuncio : null;
   if (acesso.carregando || !listas || (pode && id && atual?.id !== id)) return <p role="status" className="text-lg">Abrindo…</p>;
-  if (!pode || (!id && !acesso.anunciante)) return <><Aviso tipo="erro">Sua conta não pode criar anúncios agora. Fale com a gente pelo WhatsApp.</Aviso>{voltar}</>;
+  if (!pode || (!id && !dono)) return <><Aviso tipo="erro">Sua conta não pode criar anúncios agora. Fale com a gente pelo WhatsApp.</Aviso>{voltar}</>;
   if (atual?.status === "suspended" && !acesso.equipe) {
     return <><Aviso tipo="erro">Este anúncio está suspenso e não pode ser editado. {atual.review_note}</Aviso>{voltar}</>;
   }
@@ -102,7 +111,7 @@ export function EditorAnuncio() {
     for (const slug of [base, `${base}-${crypto.randomUUID().slice(0, 6)}`]) {
       const { data, error } = atual
         ? await banco.from("accommodations").update({ ...linha, slug }).eq("id", atual.id).select("id")
-        : await banco.from("accommodations").insert({ ...linha, slug, advertiser_id: acesso.anunciante }).select("id");
+        : await banco.from("accommodations").insert({ ...linha, slug, advertiser_id: dono }).select("id");
       salvo = data?.[0];
       if (error?.code !== "23505") break;
     }

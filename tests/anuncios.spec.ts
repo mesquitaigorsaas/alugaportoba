@@ -76,7 +76,10 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
 
   // A equipe devolve com recado; a anunciante corrige e envia de novo.
   await entrar(equipe, await criar("operator"));
-  await equipe.getByRole("link", { name: "Aprovar anúncios" }).click();
+  await equipe.getByRole("link", { name: /Abrir a administração/ }).click();
+  await expect(equipe.getByRole("link", { name: /para aprovar/ })).toBeVisible();
+  await equipe.screenshot({ path: "telas/admin-resumo.png", fullPage: true });
+  await equipe.getByRole("navigation", { name: "Administração" }).getByRole("link", { name: "Anúncios", exact: true }).click();
   const linha = equipe.getByRole("listitem").filter({ hasText: nome });
   await linha.getByText("Devolver ou suspender").click();
   await linha.getByLabel("Recado para o anunciante").fill("Conte mais sobre os quartos.");
@@ -127,7 +130,7 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
 
   for (const [p, onde, texto] of [
     [visitante, endereco, nome], [visitante, busca, nome], [page, page.url(), "Seu anúncio está no ar."],
-    [page, "/conta/", nome], [equipe, "/admin/", "Nenhuma denúncia em aberto."],
+    [page, "/conta/", nome], [equipe, "/admin/anuncios/", "Nenhuma denúncia em aberto."],
   ] as const) {
     await p.setViewportSize({ width: 360, height: 740 });
     await p.goto(onde);

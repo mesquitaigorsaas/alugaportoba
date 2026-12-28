@@ -34,7 +34,10 @@ export default function Anuncie() {
           ))}
         </div>
         <p className="mt-12 max-w-2xl text-lg">Crie sua conta, preencha as informações, envie as fotos e mande para aprovação. Todo anúncio é conferido antes de ser publicado.</p>
-        <Link className={`${botaoLinha} mt-6`} href={linkDoAnuncio(exemplos[0])}>Ver um anúncio de exemplo</Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link className={botaoLinha} href={linkDoAnuncio(exemplos[0])}>Ver um anúncio de exemplo</Link>
+          <Link className={botaoLinha} href="/#planos">Ver planos e preços</Link>
+        </div>
       </Corpo>
     </>
   );

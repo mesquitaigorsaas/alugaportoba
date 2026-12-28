@@ -23,10 +23,10 @@ export function Cabecalho() {
               {item.nome}
             </Link>
           ))}
-          <Link href="/conta" className="hover:text-mar hover:underline hover:underline-offset-8">Entrar</Link>
           <Link href="/anuncie" className="rounded-lg bg-sol px-4 py-2.5 font-semibold hover:bg-tinta hover:text-white">
             Anuncie aqui
           </Link>
+          <Link href="/conta" className="hover:text-mar hover:underline hover:underline-offset-8">Entrar</Link>
         </nav>
 
         <button
@@ -42,13 +42,16 @@ export function Cabecalho() {
 
       {aberto && (
         <nav id="menu-celular" aria-label="Principal" className="border-t border-tinta/10 px-4 pb-5 lg:hidden">
-          {[...menu, { href: "/conta", nome: "Entrar" }].map((item) => (
+          {menu.map((item) => (
             <Link key={item.href} href={item.href} onClick={fechar} className="block border-b border-tinta/10 py-3.5 text-lg font-medium">
               {item.nome}
             </Link>
           ))}
           <Link href="/anuncie" onClick={fechar} className="mt-4 block rounded-lg bg-sol px-4 py-3.5 text-center text-lg font-semibold">
             Anuncie aqui
+          </Link>
+          <Link href="/conta" onClick={fechar} className="mt-3 block rounded-lg border border-tinta/30 px-4 py-3.5 text-center text-lg font-semibold">
+            Entrar
           </Link>
         </nav>
       )}

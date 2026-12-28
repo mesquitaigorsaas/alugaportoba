@@ -1,6 +1,7 @@
 "use client";
 
 import type { Session } from "@supabase/supabase-js";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { linkWhatsApp } from "@/lib/site";
@@ -62,6 +63,10 @@ export function AindaFechado() {
   );
 }
 
+export function SoEquipe({ children = "Esta página é só para a equipe do Aluga Porto." }: { children?: React.ReactNode }) {
+  return <div className="space-y-5 text-lg"><p>{children}</p><Link href="/conta" className={botaoEscuro}>Ir para minha conta</Link></div>;
+}
+
 export const linkTexto = "font-semibold text-mar underline";
 export const formulario = "max-w-md space-y-5 text-lg";
 
@@ -99,6 +104,9 @@ export function useAcesso() {
   return {
     carregando: !acesso && !falhou,
     falhou,
+    usuario,
+    papel: ativa && acesso ? acesso.role : null,
+    principal: ativa && acesso?.role === "admin",
     equipe: ativa && (acesso?.role === "admin" || acesso?.role === "operator"),
     editor: ativa && (acesso?.role === "admin" || acesso?.role === "editor"),
     anunciante: ativa && acesso?.advertisers?.status === "active" ? acesso.advertisers.id : null,

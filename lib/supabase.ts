@@ -37,6 +37,11 @@ export function soNumeros(texto: string) {
   return texto.replace(/\D/g, "");
 }
 
+export function mostrarTelefone(numero: string | null) {
+  const n = (numero ?? "").replace(/^55(?=\d{10,11}$)/, "");
+  return n.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
+}
+
 /** Celular ou fixo com DDD, com ou sem 55 na frente. Devolve null se for inválido. */
 export function lerTelefone(texto: string) {
   const n = soNumeros(texto);

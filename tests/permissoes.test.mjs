@@ -47,8 +47,8 @@ before(async () => {
   categoria = (await servico.from("accommodation_categories").select("id").eq("slug", "pousada").single()).data.id;
 });
 
-test("dados iniciais: 4 destinos, 6 tipos, 18 itens e nenhum plano", async () => {
-  for (const [tabela, n] of [["destinations", 4], ["accommodation_categories", 6], ["amenities", 18], ["tourism_categories", 9], ["plans", 0], ["beaches", 27], ["attractions", 14]]) {
+test("dados iniciais: 4 destinos, 6 tipos, 18 itens e 2 planos", async () => {
+  for (const [tabela, n] of [["destinations", 4], ["accommodation_categories", 6], ["amenities", 18], ["tourism_categories", 9], ["plans", 2], ["beaches", 27], ["attractions", 14]]) {
     feito(await visitante.from(tabela).select("id"), n);
   }
 });
@@ -155,7 +155,7 @@ test("só o administrador principal dá papéis, e não a si mesmo", async () =>
 });
 
 test("assinatura: anunciante só consulta a sua", async () => {
-  const [plano] = feito(await p.chefe.c.from("plans").insert({ name: "Teste", price: 1 }).select());
+  const [plano] = feito(await p.chefe.c.from("plans").insert({ name: "Teste", price_quarterly: 1, price_semiannual: 1, price_annual: 1 }).select());
   const s = { advertiser_id: p.ana.anunciante, plan_id: plano.id, start_date: "2026-01-01", expiration_date: "2026-02-01" };
   negado(await p.ana.c.from("subscriptions").insert(s).select(), "anunciante criar assinatura");
   const [ass] = feito(await p.chefe.c.from("subscriptions").insert(s).select());
@@ -253,4 +253,38 @@ test("avaliações: visitante envia, equipe aprova e ninguém muda o texto", asy
 
   for (let i = 1; i < 10; i++) assert.ifError((await enviar(visitante)).error);
   assert.equal((await enviar(visitante)).error?.code, "54000");
+});
+
+test("painel: equipe cadastra anunciante sem conta, e cada papel vê só o que pode", async () => {
+  const novo = { business_name: "Pousada sem conta", whatsapp: "5573999990000", authorized_at: new Date().toISOString() };
+  const cadastrar = (c, extra = {}) => c.from("advertisers").insert({ ...novo, ...extra }).select("id");
+  for (const [quem, c] of [["visitante", visitante], ["anunciante", p.ana.c], ["editor", p.editor.c]]) negado(await cadastrar(c), `${quem} cadastrar`);
+  negado(await cadastrar(p.operador.c, { authorized_at: null }), "sem autorização");
+  negado(await cadastrar(p.operador.c, { user_id: p.editor.id }), "em nome de uma conta");
+  const [a] = feito(await cadastrar(p.operador.c));
+  negado(await p.operador.c.from("advertisers").update({ user_id: p.editor.id }).eq("id", a.id).select("id"), "ligar a uma conta");
+  negado(await p.ana.c.from("advertisers").select("id").eq("id", a.id), "anunciante ver");
+  const linha = { advertiser_id: a.id, destination_id: destino, category_id: categoria, title: "Da equipe", slug: "da-equipe", status: "published", featured: true };
+  const [h] = feito(await p.operador.c.from("accommodations").insert(linha).select("id"));
+  feito(await visitante.from("accommodations").select("id").eq("id", h.id));
+  feito(await visitante.rpc("listing_contact", { listing: h.id }));
+  feito(await p.operador.c.from("advertisers").update({ status: "suspended" }).eq("id", a.id).select("id"));
+  feito(await visitante.from("accommodations").select("id").eq("id", h.id), 0);
+
+  const resumo = async (c) => (await c.rpc("admin_summary"));
+  const doOperador = await resumo(p.operador.c);
+  assert.ifError(doOperador.error);
+  assert.ok(doOperador.data.advertisers > 1 && doOperador.data.by_destination.length === 4 && doOperador.data.by_category.length === 6);
+  assert.equal((await resumo(p.editor.c)).data.reports_open, 0);
+  for (const c of [visitante, p.ana.c]) assert.ok((await resumo(c)).error);
+
+  const equipe = (c, search_email) => c.rpc("admin_team", { search_email });
+  assert.ok((await equipe(p.chefe.c)).data.every((x) => x.role !== "advertiser"));
+  assert.ok((await equipe(p.chefe.c, "Ana@exemplo.test")).data.some((x) => x.id === p.ana.id));
+  for (const c of [visitante, p.ana.c, p.editor.c, p.operador.c]) assert.ok((await equipe(c, "ana@exemplo.test")).error);
+
+  negado(await p.operador.c.from("plans").update({ price_annual: 1 }).eq("name", "Destaque").select("id"), "operador mudar preço");
+  negado(await p.operador.c.from("destinations").update({ description: "x" }).eq("id", destino).select("id"), "operador mudar destino");
+  negado(await p.ana.c.from("accommodations").delete().eq("id", h.id).select("id"), "anunciante excluir");
+  feito(await p.operador.c.from("accommodations").delete().eq("id", h.id).select("id"));
 });

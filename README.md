@@ -2,7 +2,7 @@
 
 Portal de hospedagens e turismo do Litoral Sul da Bahia. Next.js, TypeScript, Tailwind CSS e Supabase.
 
-Etapa atual: 5, guia turístico. A equipe edita o guia em `/admin/guia` e aprova as avaliações em `/admin/avaliacoes`. O aviso de avaliação nova sai por e-mail (Resend), com a chave guardada no Vault do Supabase. O anunciante cadastra em `/conta`, a equipe aprova em `/admin` e o anúncio aparece em `/hospedagens`.
+Etapa atual: 6, administração. O painel fica em `/admin`: resumo, anúncios e denúncias, anunciantes, guia, avaliações, destinos, planos e equipe. Cada papel vê só a sua parte. O anunciante cadastra em `/conta`, ou a equipe cadastra por ele em `/admin/anunciantes`. Os planos da página inicial vêm da tabela `plans`. O aviso de avaliação nova sai por e-mail (Resend), com a chave guardada no Vault do Supabase.
 
 - `npm install` e `npm run dev`: rodar no computador
 - `npm run build`: gerar o site em `out/`

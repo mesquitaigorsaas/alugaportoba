@@ -5,12 +5,13 @@ import { useCallback, useEffect, useState } from "react";
 import { linkDoAnuncio, motivosDenuncia, situacoes, type Situacao } from "@/lib/anuncios";
 import { supabase } from "@/lib/supabase";
 import { botaoEscuro, botaoLinha } from "../blocos";
-import { AindaFechado, Aviso, linkTexto, useAcesso } from "../conta/comum";
+import { AindaFechado, Aviso, linkTexto, SoEquipe, useAcesso } from "../conta/comum";
 
 type Linha = {
   id: string; title: string; slug: string; status: Situacao; review_note: string | null; updated_at: string;
   destinations: { name: string; slug: string };
-  advertisers: { business_name: string } | null;
+  featured: boolean;
+  advertisers: { id: string; business_name: string } | null;
 };
 type Queixa = {
   id: string; reason: string; description: string | null; user_contact: string | null; created_at: string;
@@ -23,6 +24,7 @@ const dia = (data: string) => new Date(data).toLocaleDateString("pt-BR");
 export function Aprovacao() {
   const acesso = useAcesso();
   const [situacao, setSituacao] = useState<Situacao>("pending");
+  const [titulo, setTitulo] = useState("");
   const [anuncios, setAnuncios] = useState<Linha[] | null>(null);
   const [queixas, setQueixas] = useState<Queixa[]>([]);
   const [falhou, setFalhou] = useState(false);
@@ -33,8 +35,8 @@ export function Aprovacao() {
     if (!supabase || !acesso.equipe) return;
     const [a, q] = await Promise.all([
       supabase.from("accommodations")
-        .select("id, title, slug, status, review_note, updated_at, destinations(name, slug), advertisers(business_name)")
-        .eq("status", situacao).order("updated_at").limit(LIMITE).overrideTypes<Linha[], { merge: false }>(),
+        .select("id, title, slug, status, review_note, updated_at, featured, destinations(name, slug), advertisers(id, business_name)")
+        .eq("status", situacao).ilike("title", `%${titulo.replace(/[\\%_]/g, "\\$&")}%`).order("updated_at").limit(LIMITE).overrideTypes<Linha[], { merge: false }>(),
       supabase.from("reports")
         .select("id, reason, description, user_contact, created_at, accommodations(title, slug, destinations(slug))")
         .neq("status", "closed").order("created_at").limit(LIMITE).overrideTypes<Queixa[], { merge: false }>(),
@@ -42,7 +44,7 @@ export function Aprovacao() {
     setFalhou(Boolean(a.error || q.error));
     setAnuncios(a.data);
     setQueixas(q.data ?? []);
-  }, [acesso.equipe, situacao]);
+  }, [acesso.equipe, situacao, titulo]);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- o estado só muda depois da resposta do banco
   useEffect(() => { void abrir(); }, [abrir]);
@@ -51,13 +53,13 @@ export function Aprovacao() {
   const banco = supabase;
   if (acesso.falhou || falhou) return <Aviso tipo="erro">Não conseguimos abrir os dados. Recarregue a página.</Aviso>;
   if (acesso.carregando) return <p role="status" className="text-lg">Abrindo…</p>;
-  if (!acesso.equipe) return <div className="space-y-5 text-lg"><p>Esta página é só para a equipe do Aluga Porto.</p><Link href="/conta" className={botaoEscuro}>Ir para minha conta</Link></div>;
+  if (!acesso.equipe) return <SoEquipe />;
 
-  async function decidir(a: Linha, status: Situacao, certo: string, nota?: string) {
+  async function decidir(a: Linha, mudanca: { status?: Situacao; featured?: boolean; review_note?: string }, certo: string) {
     setOcupado(true);
     // A data garante que o anúncio não mudou desde que esta lista foi aberta.
     const { data, error } = await banco.from("accommodations")
-      .update({ status, ...(nota === undefined ? {} : { review_note: nota }) })
+      .update(mudanca)
       .eq("id", a.id).eq("updated_at", a.updated_at).select("id");
     await abrir();
     setOcupado(false);
@@ -70,7 +72,20 @@ export function Aprovacao() {
     e.preventDefault();
     const nota = String(new FormData(e.currentTarget).get("nota")).trim();
     const suspender = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "suspender";
-    if (nota) void decidir(a, suspender ? "suspended" : "draft", suspender ? "suspenso." : "devolvido ao anunciante.", nota);
+    if (nota) void decidir(a, { status: suspender ? "suspended" : "draft", review_note: nota }, suspender ? "suspenso." : "devolvido ao anunciante.");
+  }
+
+  // Só anúncio arquivado, para ninguém apagar por engano algo que está no ar.
+  async function excluir(a: Linha) {
+    if (!window.confirm(`Excluir “${a.title}” e todas as fotos dele? Não dá para desfazer.`)) return;
+    setOcupado(true);
+    const pasta = banco.storage.from("anuncios");
+    const { data: arquivos, error: naLista } = await pasta.list(a.id);
+    const semFotos = !naLista && (arquivos.length === 0 || !(await pasta.remove(arquivos.map((f) => `${a.id}/${f.name}`))).error);
+    const apagado = semFotos && (await banco.from("accommodations").delete().eq("id", a.id).eq("status", "archived").select("id")).data?.length === 1;
+    await abrir();
+    setOcupado(false);
+    setRecado(apagado ? { tipo: "ok", texto: `“${a.title}” foi excluído.` } : { tipo: "erro", texto: "Não conseguimos excluir. Tente de novo." });
   }
 
   async function encerrar(q: Queixa) {
@@ -85,7 +100,12 @@ export function Aprovacao() {
     <div className="max-w-4xl space-y-14 text-lg">
       <section>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-3xl font-bold">Anúncios</h2>
+          <form onSubmit={(e) => { e.preventDefault(); setAnuncios(null); setTitulo(String(new FormData(e.currentTarget).get("titulo")).trim()); }} className="flex flex-wrap items-end gap-3">
+            <label className="font-semibold">Nome da hospedagem
+              <input type="search" name="titulo" className="mt-1 block min-h-12 w-full rounded-lg border border-tinta/40 bg-white px-4 font-normal" />
+            </label>
+            <button type="submit" className={botaoLinha}>Procurar</button>
+          </form>
           <label className="font-semibold">Situação
             <select value={situacao} onChange={(e) => { setAnuncios(null); setRecado(null); setSituacao(e.target.value as Situacao); }} className="mt-1 block min-h-12 rounded-lg border border-tinta/40 bg-white px-4">
               {(["pending", "published", "suspended", "draft", "archived"] as const).map((s) => <option key={s} value={s}>{situacoes[s]}</option>)}
@@ -100,14 +120,20 @@ export function Aprovacao() {
           {anuncios?.map((a) => (
             <li key={a.id} className="rounded-2xl border border-tinta/20 p-5">
               <h3 className="text-xl font-semibold break-words">{a.title}</h3>
-              <p className="break-words">{a.destinations.name}. Anunciante: {a.advertisers?.business_name}. Atualizado em {dia(a.updated_at)}.</p>
+              <p className="break-words">{a.destinations.name}. Anunciante: {a.advertisers && <Link className={linkTexto} href={`/admin/anunciantes?id=${a.advertisers.id}`}>{a.advertisers.business_name}</Link>}. Atualizado em {dia(a.updated_at)}.{a.featured && " Em destaque."}</p>
               {a.review_note && <p className="mt-1 break-words"><strong>Recado:</strong> {a.review_note}</p>}
               <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
                 {(a.status === "pending" || a.status === "suspended") && (
-                  <button type="button" disabled={ocupado} onClick={() => decidir(a, "published", "publicado.")} className={botaoEscuro}>{a.status === "pending" ? "Aprovar e publicar" : "Voltar a publicar"}</button>
+                  <button type="button" disabled={ocupado} onClick={() => decidir(a, { status: "published" }, "publicado.")} className={botaoEscuro}>{a.status === "pending" ? "Aprovar e publicar" : "Voltar a publicar"}</button>
                 )}
                 <Link href={linkDoAnuncio(a)} target="_blank" className={linkTexto}>Conferir a página<span className="sr-only"> de {a.title}</span></Link>
                 <Link href={`/conta/anuncio?id=${a.id}`} className={linkTexto}>Editar<span className="sr-only"> {a.title}</span></Link>
+                {a.status === "published" && (
+                  <button type="button" disabled={ocupado} onClick={() => decidir(a, { featured: !a.featured }, a.featured ? "saiu dos destaques." : "está nos destaques da página inicial.")} className={linkTexto}>{a.featured ? "Tirar dos destaques" : "Destacar"}<span className="sr-only"> {a.title}</span></button>
+                )}
+                {a.status === "archived"
+                  ? <button type="button" disabled={ocupado} onClick={() => excluir(a)} className="font-semibold text-red-700 underline">Excluir<span className="sr-only"> {a.title}</span></button>
+                  : <button type="button" disabled={ocupado} onClick={() => window.confirm(`Arquivar “${a.title}”? Ele sai do site e fica guardado.`) && decidir(a, { status: "archived", featured: false }, "arquivado.")} className={linkTexto}>Arquivar<span className="sr-only"> {a.title}</span></button>}
               </div>
               {(a.status === "pending" || a.status === "published") && (
                 <details className="mt-4">
@@ -127,7 +153,7 @@ export function Aprovacao() {
           ))}
         </ul>
       </section>
-      <section>
+      <section id="denuncias">
         <h2 className="text-3xl font-bold">Denúncias em aberto</h2>
         {queixas.length === 0 && <p className="mt-5">Nenhuma denúncia em aberto.</p>}
         <ul className="mt-5 space-y-5">

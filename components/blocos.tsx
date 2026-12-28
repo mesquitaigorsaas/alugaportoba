@@ -3,6 +3,7 @@ import Link from "next/link";
 import { fotos, type Foto } from "@/lib/fotos";
 import { destinos } from "@/lib/site";
 import { Seta } from "./icones";
+import { ResumoDoDestino } from "./resumo-destino";
 
 export const botao = "inline-flex min-h-13 items-center justify-center gap-2 rounded-xl px-6 py-3 text-center font-semibold transition-colors";
 export const botaoEscuro = `${botao} bg-tinta text-white hover:bg-mar`;
@@ -48,7 +49,7 @@ export function CartoesDestinos() {
             <Image src={fotos[d.slug].src} alt={fotos[d.slug].alt} fill sizes="(min-width: 1024px) 60vw, 100vw" className="-z-10 object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
             <span className="absolute inset-0 -z-10 bg-linear-to-t from-tinta via-tinta/60 via-50% to-transparent to-85%" />
             <h3 className="text-3xl font-bold sm:text-4xl">{d.nome}</h3>
-            <p className="mt-1 max-w-sm">{d.resumo}</p>
+            <p className="mt-1 max-w-sm"><ResumoDoDestino slug={d.slug} padrao={d.resumo} /></p>
             <span className="mt-3 inline-flex items-center gap-2 font-semibold text-sol group-hover:underline">Conhecer o destino <Seta /></span>
           </Link>
         </li>

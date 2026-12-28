@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { contarPendencias, papeis, type Numeros, type Papel } from "@/lib/admin";
 import { linkWhatsApp } from "@/lib/site";
-import { lerTelefone, supabase } from "@/lib/supabase";
+import { lerTelefone, mostrarTelefone, supabase } from "@/lib/supabase";
 import { MeusAnuncios } from "../anuncios/meus";
 import { botaoEscuro, botaoLinha } from "../blocos";
 import { AindaFechado, Aviso, Campo, Enviar, formulario, linkTexto, useSessao } from "./comum";
@@ -12,7 +13,7 @@ import { AindaFechado, Aviso, Campo, Enviar, formulario, linkTexto, useSessao } 
 type Conta = {
   name: string;
   phone: string | null;
-  role: "advertiser" | "editor" | "operator" | "admin";
+  role: Papel;
   status: "active" | "suspended" | "blocked";
   advertisers: {
     id: string;
@@ -22,18 +23,6 @@ type Conta = {
     status: "active" | "suspended" | "blocked";
   } | null;
 };
-
-const papeis = {
-  advertiser: "Anunciante",
-  editor: "Editor de conteúdo",
-  operator: "Administrador operacional",
-  admin: "Administrador principal",
-};
-
-function mostrarTelefone(numero: string | null) {
-  const n = (numero ?? "").replace(/^55(?=\d{10,11}$)/, "");
-  return n.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
-}
 
 export function Painel() {
   const router = useRouter();
@@ -70,8 +59,7 @@ export function Painel() {
   useEffect(() => {
     if (!supabase || !daEquipe) return;
     let ativo = true;
-    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")
-      .then(({ count }) => { if (ativo) setPendentes(count ?? 0); });
+    supabase.rpc("admin_summary").then(({ data }) => { if (ativo && data) setPendentes(contarPendencias(data as Numeros)); });
     return () => { ativo = false; };
   }, [daEquipe]);
 
@@ -120,11 +108,7 @@ export function Painel() {
   return (
     <>
     {!bloqueada && conta.role !== "advertiser" && (
-      <p className="mb-10 flex flex-wrap gap-3">
-        {conta.role !== "editor" && <Link className={botaoEscuro} href="/admin">Aprovar anúncios e ver denúncias</Link>}
-        {conta.role !== "operator" && <Link className={botaoEscuro} href="/admin/guia">Editar o guia turístico</Link>}
-        <Link className={botaoEscuro} href="/admin/avaliacoes">Aprovar avaliações do guia{pendentes > 0 && ` (${pendentes})`}</Link>
-      </p>
+      <p className="mb-10"><Link className={botaoEscuro} href="/admin">Abrir a administração{pendentes > 0 && ` (${pendentes})`}</Link></p>
     )}
     {!bloqueada && anunciante && <MeusAnuncios anunciante={anunciante.id} />}
     <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">

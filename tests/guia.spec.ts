@@ -27,7 +27,8 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(senha);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await page.getByRole("link", { name: "Editar o guia turístico" }).click();
+  await page.getByRole("link", { name: /Abrir a administração/ }).click();
+  await page.getByRole("link", { name: "Guia turístico", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Praia do Espelho" })).toBeVisible();
   await page.getByRole("link", { name: "Adicionar praia" }).click();
   await page.getByLabel("Nome").fill(nome);
@@ -66,7 +67,8 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
 
   const edicao = page.url();
   await page.goto("/conta/");
-  await page.getByRole("link", { name: "Aprovar avaliações do guia (1)" }).click();
+  await page.getByRole("link", { name: "Abrir a administração (1)" }).click();
+  await page.getByRole("link", { name: "1 avaliação para conferir" }).click();
   const pendente = page.getByRole("listitem").filter({ hasText: nome });
   await expect(pendente).toContainText("Comentário de exemplo do teste.");
   await page.screenshot({ path: "telas/avaliacoes-equipe.png", fullPage: true });
