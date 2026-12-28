@@ -7,7 +7,7 @@ import { CartoesDosPlanos } from "@/components/planos";
 import { Certo, IconeTipo, Seta } from "@/components/icones";
 import { fotos } from "@/lib/fotos";
 import { categorias, linkWhatsApp } from "@/lib/site";
-import cabralzinho from "@/public/marca/cabralzinho.webp";
+import cabralzinho from "@/public/marca/cabralzinho-praia.webp";
 import cabralzinhoCelular from "@/public/marca/cabralzinho-celular.webp";
 
 const largura = "mx-auto max-w-6xl px-4 sm:px-6";
@@ -40,7 +40,7 @@ export default function Inicio() {
           <p className="mt-5 max-w-xl text-lg sm:text-xl">
             Pousadas, hotéis, casas de temporada e apartamentos em Porto Seguro, Arraial d’Ajuda, Trancoso e Caraíva. Você fala direto com quem recebe.
           </p>
-          <Image src={cabralzinho} alt="Cabralzinho, mascote do Aluga Porto, dando boas-vindas" priority className="relative z-10 mt-2 [clip-path:polygon(0_0,100%_0,100%_100%,27%_100%,27%_93%,0_93%)] ml-auto h-60 w-auto sm:h-80 lg:absolute lg:right-10 lg:bottom-[5.25rem] lg:mt-0 lg:h-[25rem]" />
+          <Image src={cabralzinho} alt="Cabralzinho, mascote do Aluga Porto, de óculos escuros em uma cadeira de praia, com um coco na mão" priority className="relative z-10 mt-2 ml-auto h-72 w-auto sm:h-96 lg:absolute lg:right-6 lg:bottom-[5.25rem] lg:mt-0 lg:h-[27rem]" />
           <div className="relative -mt-11 translate-y-10 text-tinta lg:mt-20"><Busca /></div>
         </div>
       </section>
