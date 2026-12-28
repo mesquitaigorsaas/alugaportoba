@@ -41,6 +41,7 @@ export function Painel() {
   const usuario = sessao?.user.id;
   const [conta, setConta] = useState<Conta | null>(null);
   const [falhou, setFalhou] = useState(false);
+  const [pendentes, setPendentes] = useState(0);
   const [erro, setErro] = useState("");
   const [salvo, setSalvo] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -64,6 +65,15 @@ export function Painel() {
       });
     return () => { ativo = false; };
   }, [usuario]);
+
+  const daEquipe = conta !== null && conta.role !== "advertiser" && conta.status === "active";
+  useEffect(() => {
+    if (!supabase || !daEquipe) return;
+    let ativo = true;
+    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")
+      .then(({ count }) => { if (ativo) setPendentes(count ?? 0); });
+    return () => { ativo = false; };
+  }, [daEquipe]);
 
   if (!supabase) return <AindaFechado />;
   const banco = supabase;
@@ -113,7 +123,7 @@ export function Painel() {
       <p className="mb-10 flex flex-wrap gap-3">
         {conta.role !== "editor" && <Link className={botaoEscuro} href="/admin">Aprovar anúncios e ver denúncias</Link>}
         {conta.role !== "operator" && <Link className={botaoEscuro} href="/admin/guia">Editar o guia turístico</Link>}
-        <Link className={botaoEscuro} href="/admin/avaliacoes">Aprovar avaliações do guia</Link>
+        <Link className={botaoEscuro} href="/admin/avaliacoes">Aprovar avaliações do guia{pendentes > 0 && ` (${pendentes})`}</Link>
       </p>
     )}
     {!bloqueada && anunciante && <MeusAnuncios anunciante={anunciante.id} />}

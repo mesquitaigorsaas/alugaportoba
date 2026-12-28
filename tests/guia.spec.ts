@@ -65,7 +65,8 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
   await expect(visitante.getByText("Ainda não há avaliações")).toBeVisible();
 
   const edicao = page.url();
-  await page.goto("/admin/avaliacoes/");
+  await page.goto("/conta/");
+  await page.getByRole("link", { name: "Aprovar avaliações do guia (1)" }).click();
   const pendente = page.getByRole("listitem").filter({ hasText: nome });
   await expect(pendente).toContainText("Comentário de exemplo do teste.");
   await page.screenshot({ path: "telas/avaliacoes-equipe.png", fullPage: true });
