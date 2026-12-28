@@ -57,6 +57,8 @@ export function ordenarFotos(fotos: Foto[]) {
 }
 
 export function enderecoDaFoto(caminho: string) {
+  // As fotos do anúncio de exemplo ficam no próprio site.
+  if (caminho.startsWith("/")) return caminho;
   return supabase!.storage.from("anuncios").getPublicUrl(caminho).data.publicUrl;
 }
 

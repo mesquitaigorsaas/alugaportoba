@@ -148,3 +148,18 @@ test("anúncio: cadastro, fotos, aprovação, busca, contato e denúncia", async
   await expect(visitante.getByText("Hospedagem não encontrada")).toBeVisible();
   expect(erros).toEqual([]);
 });
+
+test("anúncio de exemplo: aparece nos 4 destinos, avisa que não existe e não tem contato", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const destino of ["porto-seguro", "arraial-dajuda", "trancoso", "caraiva"]) {
+    await page.goto(`/hospedagens/?destino=${destino}&itens=elevador,vaga-especial`);
+    await expect(page.getByText("Anúncio de exemplo", { exact: true })).toHaveCount(1);
+    await page.getByRole("link", { name: "Pousada Exemplo" }).click();
+    await expect(page.getByText("Esta hospedagem não existe e não aceita reservas.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Consultar disponibilidade" })).toHaveCount(0);
+    await expect(page.getByText("Denunciar este anúncio")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  }
+  await page.getByRole("link", { name: "Anunciar minha hospedagem" }).click();
+  await expect(page.getByRole("link", { name: "Ver um anúncio de exemplo" })).toBeVisible();
+});

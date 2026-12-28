@@ -8,6 +8,7 @@ import { botaoEscuro, botaoLinha } from "@/components/blocos";
 import { Aviso } from "@/components/conta/comum";
 import { FaixaPreco, lerFaixa, PRECO_MAXIMO } from "@/components/faixa-preco";
 import { CAMPOS_CARTAO, enderecoDaFoto, linkDoAnuncio, ordenarFotos, textoDoPreco, type Cartao } from "@/lib/anuncios";
+import { exemplos } from "@/lib/anuncio-exemplo";
 import { categorias, destinos, gruposDeItens, linkWhatsApp } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 
@@ -152,30 +153,42 @@ export function Resultados() {
           <h2 className="text-2xl font-semibold">{pronta.total === 1 ? "1 hospedagem encontrada" : `${pronta.total} hospedagens encontradas`}</h2>
         )}
       </div>
-      <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {pronta?.lista.map((a) => {
-          const capa = ordenarFotos(a.accommodation_images)[0];
-          return (
-            <li key={a.id}>
-              <Link href={linkDoAnuncio(a)} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-tinta/15 bg-white">
-                <div className="relative aspect-4/3 overflow-hidden bg-mar-claro">
-                  {capa && <Image src={enderecoDaFoto(capa.image_url)} alt={capa.alt_text ?? `Foto de ${a.title}`} fill sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />}
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <p>{a.destinations.name}, {a.accommodation_categories.name}</p>
-                  <h3 className="mt-1 text-2xl leading-tight font-bold break-words">{a.title}</h3>
-                  {a.guest_capacity && <p className="mt-2">Até {a.guest_capacity} {a.guest_capacity === 1 ? "hóspede" : "hóspedes"}</p>}
-                  <p className="mt-auto pt-4 text-lg font-semibold">{textoDoPreco(a)}</p>
-                  <span className="mt-3 font-semibold text-mar group-hover:underline">Ver hospedagem</span>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
+      <ul className="my-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {pronta?.lista.map((a) => <CartaoDaHospedagem key={a.id} a={a} />)}
       </ul>
       {pronta && pronta.lista.length < pronta.total && (
         <button type="button" onClick={mostrarMais} disabled={carregandoMais} className={`${botaoLinha} mt-8`}>{carregandoMais ? "Aguarde…" : "Mostrar mais"}</button>
       )}
+      {pronta && !pronta.falhou && pronta.total === 0 && (
+        <section className="border-t border-tinta/20 pt-10">
+          <h2 className="text-3xl font-bold">Veja como fica um anúncio</h2>
+          <p className="mt-3 max-w-2xl text-lg">{destino ? "Este é um exemplo" : "Estes são exemplos"} para quem quer anunciar. A hospedagem não existe e não aceita reservas.</p>
+          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {exemplos.filter((e) => !destino || e.destinations.slug === destino.slug).map((e) => <CartaoDaHospedagem key={e.id} a={e} exemplo />)}
+          </ul>
+        </section>
+      )}
     </>
+  );
+}
+
+function CartaoDaHospedagem({ a, exemplo = false }: { a: Cartao; exemplo?: boolean }) {
+  const capa = ordenarFotos(a.accommodation_images)[0];
+  return (
+    <li>
+      <Link href={linkDoAnuncio(a)} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-tinta/15 bg-white">
+        <div className="relative aspect-4/3 overflow-hidden bg-mar-claro">
+          {capa && <Image src={enderecoDaFoto(capa.image_url)} alt={capa.alt_text ?? `Foto de ${a.title}`} fill sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />}
+          {exemplo && <span className="absolute top-3 left-3 rounded-lg bg-sol px-3 py-1 font-bold">Anúncio de exemplo</span>}
+        </div>
+        <div className="flex flex-1 flex-col p-5">
+          <p>{a.destinations.name}, {a.accommodation_categories.name}</p>
+          <h3 className="mt-1 text-2xl leading-tight font-bold break-words">{a.title}</h3>
+          {a.guest_capacity && <p className="mt-2">Até {a.guest_capacity} {a.guest_capacity === 1 ? "hóspede" : "hóspedes"}</p>}
+          <p className="mt-auto pt-4 text-lg font-semibold">{textoDoPreco(a)}</p>
+          <span className="mt-3 font-semibold text-mar group-hover:underline">{exemplo ? "Ver exemplo" : "Ver hospedagem"}</span>
+        </div>
+      </Link>
+    </li>
   );
 }

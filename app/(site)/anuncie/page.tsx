@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { botaoClaro, botaoSol, Corpo, Topo } from "@/components/blocos";
+import { botaoClaro, botaoLinha, botaoSol, Corpo, Topo } from "@/components/blocos";
+import { exemplos } from "@/lib/anuncio-exemplo";
+import { linkDoAnuncio } from "@/lib/anuncios";
 import { fotos } from "@/lib/fotos";
 import { linkWhatsApp } from "@/lib/site";
 
@@ -32,6 +34,7 @@ export default function Anuncie() {
           ))}
         </div>
         <p className="mt-12 max-w-2xl text-lg">Crie sua conta, preencha as informações, envie as fotos e mande para aprovação. Todo anúncio é conferido antes de ser publicado.</p>
+        <Link className={`${botaoLinha} mt-6`} href={linkDoAnuncio(exemplos[0])}>Ver um anúncio de exemplo</Link>
       </Corpo>
     </>
   );

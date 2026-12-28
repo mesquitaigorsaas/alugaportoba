@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CAMPOS_ANUNCIO, situacoes, textoDoPreco, type Anuncio } from "@/lib/anuncios";
+import { exemplos, SLUG_EXEMPLO } from "@/lib/anuncio-exemplo";
 import { gruposDeItens, linkWhatsApp } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import { botaoEscuro, botaoLinha, botaoSol } from "../blocos";
@@ -21,6 +22,11 @@ const contar = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 
 export function Hospedagem() {
   const chave = useSearchParams().get("h") ?? "";
+  const exemplo = exemplos.find((e) => `${e.destinations.slug}/${SLUG_EXEMPLO}` === chave);
+  return exemplo ? <Detalhes a={exemplo} contato={null} exemplo /> : <DoBanco chave={chave} />;
+}
+
+function DoBanco({ chave }: { chave: string }) {
   const [pagina, setPagina] = useState<Pagina | null>(null);
 
   useEffect(() => {
@@ -63,6 +69,10 @@ export function Hospedagem() {
     );
   }
 
+  return <Detalhes a={a} contato={contato} />;
+}
+
+function Detalhes({ a, contato, exemplo = false }: { a: Anuncio; contato: Contato | null; exemplo?: boolean }) {
   const dados = [
     a.guest_capacity && `Até ${contar(a.guest_capacity, "hóspede", "hóspedes")}`,
     a.bedrooms && contar(a.bedrooms, "quarto", "quartos"),
@@ -71,6 +81,7 @@ export function Hospedagem() {
 
   return (
     <article className="space-y-10">
+      {exemplo && <Aviso tipo="ok"><strong>Anúncio de exemplo.</strong> Esta hospedagem não existe e não aceita reservas. A página mostra como o seu anúncio pode ficar.</Aviso>}
       {a.status !== "published" && <Aviso tipo="ok">Prévia do anúncio. Situação: {situacoes[a.status]}. Os visitantes não veem esta página.</Aviso>}
       <header>
         <p className="text-lg"><Link className={linkTexto} href={`/hospedagens?destino=${a.destinations.slug}`}>{a.destinations.name}</Link>, {a.accommodation_categories.name}</p>
@@ -104,7 +115,13 @@ export function Hospedagem() {
         </div>
         <aside className="h-fit rounded-3xl bg-areia p-6 lg:sticky lg:top-28">
           <p className="text-2xl font-bold">{textoDoPreco(a)}</p>
-          <p className="mt-2">{a.price_type === "on_request" ? "Peça os valores ao anunciante." : "Valor de referência."} Confirme preço e datas antes de reservar.</p>
+          {exemplo && (
+            <>
+              <p className="mt-2">Valor de exemplo. Em um anúncio real, aqui fica o botão para o visitante chamar o anunciante no WhatsApp.</p>
+              <Link href="/anuncie" className={`${botaoSol} mt-4 w-full`}>Anunciar minha hospedagem</Link>
+            </>
+          )}
+          {!exemplo && <p className="mt-2">{a.price_type === "on_request" ? "Peça os valores ao anunciante." : "Valor de referência."} Confirme preço e datas antes de reservar.</p>}
           {contato && (
             <>
               <p className="mt-5 break-words">Anunciante: <strong>{contato.business_name}</strong></p>
@@ -117,10 +134,10 @@ export function Hospedagem() {
               </a>
             </>
           )}
-          <p className="mt-5 text-base">A negociação e o pagamento são feitos direto com o anunciante. O Aluga Porto não recebe reservas nem pagamentos.</p>
+          <p className="mt-5 text-base">{exemplo && "Nos anúncios reais: "}A negociação e o pagamento são feitos direto com o anunciante. O Aluga Porto não recebe reservas nem pagamentos.</p>
         </aside>
       </div>
-      {a.status === "published" && <Denuncia anuncio={a.id} />}
+      {a.status === "published" && !exemplo && <Denuncia anuncio={a.id} />}
     </article>
   );
 }
