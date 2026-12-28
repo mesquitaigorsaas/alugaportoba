@@ -9,6 +9,7 @@ import { linkWhatsApp } from "@/lib/site";
 import { lerTelefone, mostrarTelefone, supabase } from "@/lib/supabase";
 import { botaoEscuro, botaoLinha } from "../blocos";
 import { AindaFechado, Aviso, Campo, Enviar, formulario, linkTexto, SoEquipe, useAcesso } from "../conta/comum";
+import { PlanoDoAnunciante } from "../conta/plano";
 
 type Anunciante = {
   id: string; user_id: string | null; business_name: string; whatsapp: string; contact_email: string | null;
@@ -30,7 +31,7 @@ export function Anunciantes() {
   if (acesso.carregando) return <p role="status" className="text-lg">Abrindo…</p>;
   if (!acesso.equipe) return <SoEquipe />;
   if (id === "novo") return <Formulario />;
-  return id ? <Detalhe key={id} id={id} usuario={acesso.usuario} /> : <Lista />;
+  return id ? <Detalhe key={id} id={id} usuario={acesso.usuario} principal={acesso.principal} /> : <Lista />;
 }
 
 function Lista() {
@@ -83,7 +84,7 @@ function Lista() {
   );
 }
 
-function Detalhe({ id, usuario }: { id: string; usuario?: string }) {
+function Detalhe({ id, usuario, principal }: { id: string; usuario?: string; principal: boolean }) {
   const [a, setA] = useState<Anunciante | null>(null);
   const [falhou, setFalhou] = useState(false);
   const [recado, setRecado] = useState<Recado>(null);
@@ -143,6 +144,7 @@ function Detalhe({ id, usuario }: { id: string; usuario?: string }) {
         </ul>
         <Link href={`/conta/anuncio?anunciante=${a.id}`} className={`${botaoEscuro} mt-4`}>Criar anúncio para este anunciante</Link>
       </section>
+      {principal ? <PlanoDoAnunciante anunciante={a.id} principal /> : <p><Link href="/admin/assinaturas" className={linkTexto}>Ver as assinaturas</Link></p>}
       <section>
         <h2 className="mb-5 text-2xl font-semibold">Dados</h2>
         <Formulario atual={a} aoSalvar={abrir} />

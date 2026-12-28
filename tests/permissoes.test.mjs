@@ -32,6 +32,11 @@ async function criar(nome, papel = "advertiser", meta = {}) {
 const anuncio = (dono, slug, extra = {}) => ({
   advertiser_id: p[dono].anunciante, destination_id: destino, category_id: categoria, title: "Anúncio de teste", slug, ...extra,
 });
+// Plano em dia, para os testes que publicam anúncios.
+async function darPlano(anunciante, extra = {}) {
+  const { data: plano } = await servico.from("plans").select("id").eq("name", "Destaque").single();
+  assert.ifError((await servico.from("subscriptions").insert({ advertiser_id: anunciante, plan_id: plano.id, listing_limit: 50, start_date: "2026-01-01", expiration_date: "2099-01-01", payment_status: "paid", ...extra })).error);
+}
 const negado = (r, motivo) => assert.ok(r.error || r.data?.length === 0, `${motivo}: deveria ser negado, veio ${JSON.stringify(r.data)}`);
 const feito = (r, n = 1) => { assert.ifError(r.error); assert.equal(r.data.length, n); return r.data; };
 
@@ -45,6 +50,8 @@ before(async () => {
   await criar("chefe2", "admin");
   destino = (await servico.from("destinations").select("id").eq("slug", "trancoso").single()).data.id;
   categoria = (await servico.from("accommodation_categories").select("id").eq("slug", "pousada").single()).data.id;
+  await darPlano(p.ana.anunciante);
+  await darPlano(p.bia.anunciante);
 });
 
 test("dados iniciais: 4 destinos, 6 tipos, 18 itens e 2 planos", async () => {
@@ -264,6 +271,7 @@ test("painel: equipe cadastra anunciante sem conta, e cada papel vê só o que p
   const [a] = feito(await cadastrar(p.operador.c));
   negado(await p.operador.c.from("advertisers").update({ user_id: p.editor.id }).eq("id", a.id).select("id"), "ligar a uma conta");
   negado(await p.ana.c.from("advertisers").select("id").eq("id", a.id), "anunciante ver");
+  await darPlano(a.id);
   const linha = { advertiser_id: a.id, destination_id: destino, category_id: categoria, title: "Da equipe", slug: "da-equipe", status: "published", featured: true };
   const [h] = feito(await p.operador.c.from("accommodations").insert(linha).select("id"));
   feito(await visitante.from("accommodations").select("id").eq("id", h.id));
@@ -287,4 +295,51 @@ test("painel: equipe cadastra anunciante sem conta, e cada papel vê só o que p
   negado(await p.operador.c.from("destinations").update({ description: "x" }).eq("id", destino).select("id"), "operador mudar destino");
   negado(await p.ana.c.from("accommodations").delete().eq("id", h.id).select("id"), "anunciante excluir");
   feito(await p.operador.c.from("accommodations").delete().eq("id", h.id).select("id"));
+});
+
+test("assinaturas: vagas grátis, pedido, Pix confirmado só pelo principal e limites", async () => {
+  await criar("cris");
+  const { c, anunciante } = p.cris;
+  const [h] = feito(await c.from("accommodations").insert(anuncio("cris", "da-cris", { status: "pending" })).select("id"));
+  const publicar = (id = h.id) => p.operador.c.from("accommodations").update({ status: "published" }).eq("id", id).select("id, featured");
+  const plano = async (nome) => (await visitante.from("plans").select("id").eq("name", nome).single()).data.id;
+  const destaque = await plano("Destaque");
+
+  assert.equal((await publicar()).error?.message, "plan required");
+  negado(await c.from("subscriptions").insert({ advertiser_id: anunciante, plan_id: destaque, start_date: "2026-01-01", expiration_date: "2099-01-01", payment_status: "paid" }).select(), "criar assinatura direto");
+  assert.ok((await visitante.rpc("start_trial")).error, "visitante iniciar");
+  assert.ok((await p.operador.c.rpc("start_trial", { target: anunciante })).error, "operador iniciar para outro");
+  const antes = (await visitante.rpc("trial_slots_left")).data;
+  assert.ifError((await c.rpc("start_trial")).error);
+  assert.equal((await visitante.rpc("trial_slots_left")).data, antes - 1);
+  assert.ok((await c.rpc("start_trial")).error, "grátis duas vezes");
+  assert.equal(feito(await publicar())[0].featured, false);
+  feito(await visitante.from("accommodations").select("id").eq("id", h.id));
+  const [outro] = feito(await c.from("accommodations").insert(anuncio("cris", "outro-da-cris", { status: "pending" })).select("id"));
+  assert.equal((await publicar(outro.id)).error?.message, "listing limit reached");
+
+  assert.ok((await c.rpc("request_plan", { plan: destaque, plan_period: "annual", custom_amount: 1 })).error, "escolher o preço");
+  assert.ifError((await c.rpc("request_plan", { plan: destaque, plan_period: "annual" })).error);
+  assert.ifError((await c.rpc("request_plan", { plan: destaque, plan_period: "quarterly" })).error);
+  const [pg] = feito(await c.from("subscription_payments").select("id, amount"));
+  assert.equal(Number(pg.amount), 179.9);
+  negado(await p.ana.c.from("subscription_payments").select("id").eq("id", pg.id), "outra ver pagamento");
+  negado(await c.from("subscription_payments").update({ status: "paid" }).eq("id", pg.id).select(), "marcar pago");
+  const confirmar = (cliente, expected = pg.amount) => cliente.rpc("confirm_payment", { payment: pg.id, expected, start_now: true });
+  for (const cliente of [visitante, c, p.operador.c, p.editor.c]) assert.ok((await confirmar(cliente)).error, "só o principal confirma");
+  assert.ok((await confirmar(p.chefe.c, 1)).error, "valor diferente");
+  assert.ifError((await confirmar(p.chefe.c)).error);
+  assert.ok((await confirmar(p.chefe.c)).error, "confirmar duas vezes");
+  assert.equal(feito(await visitante.from("accommodations").select("featured").eq("id", h.id))[0].featured, true);
+
+  // Vencido há mais de 5 dias sai do ar, mas continua guardado.
+  await servico.from("subscriptions").update({ start_date: "2026-01-01", expiration_date: "2026-02-01" }).eq("advertiser_id", anunciante).throwOnError();
+  feito(await visitante.from("accommodations").select("id").eq("id", h.id), 0);
+  assert.equal(feito(await c.from("accommodations").select("status").eq("id", h.id))[0].status, "published");
+
+  const pix = (cliente, pix_key) => cliente.from("commercial_settings").update({ pix_key, pix_holder: "EMPRESA" }).eq("only_row", true).select("id");
+  negado(await visitante.from("commercial_settings").select("pix_key"), "visitante ver a chave");
+  for (const cliente of [c, p.operador.c]) negado(await pix(cliente, "a@exemplo.test"), "mudar a chave Pix");
+  assert.ok((await pix(p.chefe.c, "12345678901")).error, "CPF como chave");
+  feito(await pix(p.chefe.c, "123e4567-e89b-12d3-a456-426614174000"));
 });

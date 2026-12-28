@@ -25,18 +25,21 @@ export type Numeros = {
   clicks_30d: number;
   subscriptions_active: number;
   subscriptions_expired: number;
+  subscriptions_ending: number;
+  payments_pending: number;
   by_destination: Grupo[];
   by_category: Grupo[];
 };
 
 export function contarPendencias(n: Numeros) {
-  return (n.listings.pending ?? 0) + n.reports_open + n.reviews_pending;
+  return (n.listings.pending ?? 0) + n.reports_open + n.reviews_pending + n.payments_pending;
 }
 
 export const partes: { href: string; nome: string; papeis: Papel[] }[] = [
   { href: "/admin", nome: "Resumo", papeis: ["admin", "operator", "editor"] },
   { href: "/admin/anuncios", nome: "Anúncios", papeis: ["admin", "operator"] },
   { href: "/admin/anunciantes", nome: "Anunciantes", papeis: ["admin", "operator"] },
+  { href: "/admin/assinaturas", nome: "Assinaturas", papeis: ["admin", "operator"] },
   { href: "/admin/guia", nome: "Guia turístico", papeis: ["admin", "editor"] },
   { href: "/admin/avaliacoes", nome: "Avaliações", papeis: ["admin", "operator", "editor"] },
   { href: "/admin/destinos", nome: "Destinos", papeis: ["admin", "editor"] },

@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CAMPOS_CARTAO, enderecoDaFoto, linkDoAnuncio, ordenarFotos, situacoes, textoDoPreco, type Cartao } from "@/lib/anuncios";
+import { CAMPOS_ASSINATURA, momento, mostrarData, somarDias, vigente, type Assinatura } from "@/lib/assinaturas";
 import { supabase } from "@/lib/supabase";
-import { botaoEscuro } from "../blocos";
+import { botaoEscuro, botaoLinha, botaoSol } from "../blocos";
 import { Aviso, linkTexto } from "../conta/comum";
 
 type Meu = Cartao & { review_note: string | null };
@@ -13,6 +14,7 @@ type Meu = Cartao & { review_note: string | null };
 export function MeusAnuncios({ anunciante }: { anunciante: string }) {
   const [lista, setLista] = useState<Meu[] | null>(null);
   const [falhou, setFalhou] = useState(false);
+  const [planos, setPlanos] = useState<Assinatura[] | null>(null);
 
   useEffect(() => {
     let ativo = true;
@@ -24,10 +26,14 @@ export function MeusAnuncios({ anunciante }: { anunciante: string }) {
         setLista(data);
         setFalhou(Boolean(error));
       });
+    supabase!.from("subscriptions").select(CAMPOS_ASSINATURA).eq("advertiser_id", anunciante).overrideTypes<Assinatura[], { merge: false }>()
+      .then(({ data }) => { if (ativo) setPlanos(data); });
     return () => { ativo = false; };
   }, [anunciante]);
 
   return (
+    <>
+    {planos && <ResumoDoPlano lista={planos} />}
     <section className="mb-14">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-2xl font-semibold">Seus anúncios</h2>
@@ -58,6 +64,27 @@ export function MeusAnuncios({ anunciante }: { anunciante: string }) {
           );
         })}
       </ul>
+    </section>
+    </>
+  );
+}
+
+function ResumoDoPlano({ lista }: { lista: Assinatura[] }) {
+  const atual = vigente(lista);
+  const pedido = lista.some((a) => momento(a) === "pedido");
+  const renovado = lista.some((a) => momento(a) === "futura");
+  const fase = atual && momento(atual);
+  const texto = !atual ? (pedido ? "Seu pedido espera o pagamento." : "Escolha um plano para o seu anúncio aparecer no site.")
+    : fase === "tolerancia" && !renovado ? `Venceu em ${mostrarData(atual.expiration_date)}. O anúncio fica no ar até ${mostrarData(somarDias(atual.expiration_date, 5))}.`
+    : `Vale até ${mostrarData(atual.expiration_date)}.${pedido ? " Você tem um pedido esperando o pagamento." : ""}`;
+  const chamada = pedido ? "Ver o pagamento" : !atual ? "Escolher meu plano" : fase === "em-dia" || renovado ? "Ver meu plano" : "Renovar agora";
+  return (
+    <section className="mb-12 flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-areia p-6 text-lg">
+      <div>
+        <h2 className="text-2xl font-bold">{atual ? `Plano ${atual.plans?.name ?? ""}` : "Seu plano"}</h2>
+        <p className="mt-1">{texto}</p>
+      </div>
+      <Link href="/conta/plano" className={!atual || pedido || (fase !== "em-dia" && !renovado) ? botaoSol : botaoLinha}>{chamada}</Link>
     </section>
   );
 }

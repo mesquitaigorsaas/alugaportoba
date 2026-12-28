@@ -18,6 +18,11 @@ type Queixa = {
   accommodations: { title: string; slug: string; destinations: { slug: string } } | null;
 };
 
+const semPublicar: Record<string, string> = {
+  "plan required": "o anunciante não tem plano em dia. Veja o plano na página dele.",
+  "listing limit reached": "o anunciante já usa todos os anúncios do plano.",
+  "image limit exceeded": "há mais fotos do que o plano permite. Peça para tirar algumas.",
+};
 const LIMITE = 100;
 const dia = (data: string) => new Date(data).toLocaleDateString("pt-BR");
 
@@ -63,7 +68,7 @@ export function Aprovacao() {
       .eq("id", a.id).eq("updated_at", a.updated_at).select("id");
     await abrir();
     setOcupado(false);
-    if (error) setRecado({ tipo: "erro", texto: "Não conseguimos salvar. Tente de novo." });
+    if (error) setRecado({ tipo: "erro", texto: semPublicar[error.message] ? `“${a.title}” não foi publicado: ${semPublicar[error.message]}` : "Não conseguimos salvar. Tente de novo." });
     else if (data.length !== 1) setRecado({ tipo: "erro", texto: `“${a.title}” mudou depois que você abriu a lista. Confira de novo antes de decidir.` });
     else setRecado({ tipo: "ok", texto: `“${a.title}”: ${certo}` });
   }

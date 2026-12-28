@@ -6,9 +6,10 @@ import { linkWhatsApp } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import { botaoEscuro } from "./blocos";
 
-/** Usa a oferta escrita no painel. Quando ela é apagada lá, o cartão some. */
+/** Usa a oferta escrita no painel. Some quando ela é apagada lá ou quando as vagas acabam. */
 export function Promocao() {
   const [plano, setPlano] = useState<Plano | null>(null);
+  const [vagas, setVagas] = useState<number | null>(null);
 
   useEffect(() => {
     if (!supabase) return;
@@ -16,10 +17,11 @@ export function Promocao() {
     supabase.from("plans").select(CAMPOS_PLANO).eq("status", "published").not("offer", "is", null).order("display_order").limit(1)
       .overrideTypes<Plano[], { merge: false }>()
       .then(({ data }) => { if (ativo) setPlano(data?.[0] ?? null); });
+    supabase.rpc("trial_slots_left").then(({ data }) => { if (ativo && typeof data === "number") setVagas(data); });
     return () => { ativo = false; };
   }, []);
 
-  if (!plano?.offer) return null;
+  if (!plano?.offer || vagas === 0) return null;
   const [, chamada, resto] = plano.offer.match(/^(.*?grátis)\s+(.+)$/i) ?? [null, plano.offer, ""];
 
   return (
@@ -28,6 +30,7 @@ export function Promocao() {
         <span className="block text-[2.6rem] leading-[0.95] sm:text-7xl lg:text-5xl xl:text-7xl">{chamada}</span>
         {resto && <span className="mt-2 block text-2xl leading-tight sm:text-3xl"> {resto}</span>}
       </h3>
+      {vagas !== null && <p className="mt-4 text-xl font-bold">{vagas === 1 ? "Resta só 1 vaga." : `Restam ${vagas} vagas.`}</p>}
       <p className="mt-4 text-lg">Entre agora, receba contatos no seu WhatsApp e só depois decida se quer continuar.</p>
       <ul className="mt-5 space-y-2 text-lg font-medium">
         {[`Plano ${plano.name} completo no período grátis`, "Sem cobrança automática quando ele terminar", `Depois, ${reais(Number(plano.price_annual) / 12)} por mês no plano anual (${reais(Number(plano.price_annual))} à vista)`].map((t) => (

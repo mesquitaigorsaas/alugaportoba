@@ -45,6 +45,8 @@ export function Resumo() {
   const esperando = n.listings.pending ?? 0;
   const tarefas = [
     { quantos: esperando, um: "anúncio para aprovar", varios: "anúncios para aprovar", href: "/admin/anuncios" },
+    { quantos: n.payments_pending, um: "pagamento para confirmar", varios: "pagamentos para confirmar", href: "/admin/assinaturas" },
+    { quantos: n.subscriptions_ending, um: "assinatura vence em até 7 dias", varios: "assinaturas vencem em até 7 dias", href: "/admin/assinaturas" },
     { quantos: n.reports_open, um: "denúncia em aberto", varios: "denúncias em aberto", href: "/admin/anuncios#denuncias" },
     { quantos: n.reviews_pending, um: "avaliação para conferir", varios: "avaliações para conferir", href: "/admin/avaliacoes" },
     { quantos: n.guide_drafts, um: "ficha do guia em rascunho", varios: "fichas do guia em rascunho", href: "/admin/guia" },

@@ -10,6 +10,7 @@ import { Certo } from "./icones";
 // Os preços vêm só do banco: um valor antigo nunca aparece no lugar do atual.
 export function CartoesDosPlanos() {
   const [planos, setPlanos] = useState<Plano[] | null>(null);
+  const [vagas, setVagas] = useState<number | null>(null);
   const [escolhido, setEscolhido] = useState(2);
   const periodo = periodos[escolhido];
 
@@ -19,6 +20,7 @@ export function CartoesDosPlanos() {
     supabase.from("plans").select(CAMPOS_PLANO).eq("status", "published").order("display_order")
       .overrideTypes<Plano[], { merge: false }>()
       .then(({ data }) => { if (ativo) setPlanos(data ?? []); });
+    supabase.rpc("trial_slots_left").then(({ data }) => { if (ativo && typeof data === "number") setVagas(data); });
     return () => { ativo = false; };
   }, []);
 
@@ -61,7 +63,7 @@ export function CartoesDosPlanos() {
                 <p className="mt-2 text-lg">Equivale a {reais(preco / periodo.meses)} por mês.</p>
                 <p className={`mt-1 min-h-7 text-lg font-semibold ${principal ? "text-sol" : "text-mar"}`}>{economia > 0.005 && `Você economiza ${reais(economia)} em relação ao trimestral.`}</p>
               </div>
-              {p.offer && <p className="mt-5 rounded-xl bg-sol px-4 py-3 text-lg font-bold text-tinta">{p.offer}</p>}
+              {p.offer && vagas !== 0 && <p className="mt-5 rounded-xl bg-sol px-4 py-3 text-lg font-bold text-tinta">{p.offer}</p>}
               <ul className="mt-6 mb-8 space-y-3 text-lg">
                 {p.benefits.map((b) => <li key={b} className="flex gap-3"><Certo className="mt-0.5 size-6 shrink-0" /><span className="min-w-0">{b}</span></li>)}
               </ul>

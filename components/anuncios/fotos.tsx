@@ -1,21 +1,38 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { enderecoDaFoto, MAX_FOTOS, ordenarFotos, prepararFoto, type Foto } from "@/lib/anuncios";
+import { CAMPOS_ASSINATURA, vigente, type Assinatura } from "@/lib/assinaturas";
 import { supabase } from "@/lib/supabase";
 import { Aviso, linkTexto } from "../conta/comum";
 
 export function Fotos({ anuncio, fotos, aoMudar }: { anuncio: string; fotos: Foto[]; aoMudar: () => Promise<void> }) {
   const [ocupado, setOcupado] = useState("");
   const [erro, setErro] = useState("");
+  const [limite, setLimite] = useState(MAX_FOTOS);
+  const [plano, setPlano] = useState("");
   const lista = ordenarFotos(fotos);
+
+  useEffect(() => {
+    let ativo = true;
+    supabase!.from("accommodations").select(`advertisers(subscriptions(${CAMPOS_ASSINATURA}))`).eq("id", anuncio)
+      .maybeSingle<{ advertisers: { subscriptions: Assinatura[] } | null }>()
+      .then(({ data }) => {
+        const atual = vigente(data?.advertisers?.subscriptions ?? []);
+        if (!ativo || !atual?.plans) return;
+        setLimite(Math.min(MAX_FOTOS, atual.plans.image_limit ?? MAX_FOTOS));
+        setPlano(atual.plans.name);
+      });
+    return () => { ativo = false; };
+  }, [anuncio]);
+
   const pasta = supabase!.storage.from("anuncios");
 
   async function enviar(e: React.ChangeEvent<HTMLInputElement>) {
     const campo = e.currentTarget;
     const arquivos = [...(campo.files ?? [])];
-    const vagas = MAX_FOTOS - lista.length;
+    const vagas = Math.max(0, limite - lista.length);
     const falhas: string[] = [];
     let ordem = Math.max(0, ...lista.map((f) => f.display_order));
     setErro("");
@@ -41,7 +58,7 @@ export function Fotos({ anuncio, fotos, aoMudar }: { anuncio: string; fotos: Fot
     setOcupado("");
     const avisos = [
       falhas.length > 0 && `Não conseguimos enviar: ${falhas.join(", ")}. Use fotos JPG, PNG ou WebP.`,
-      arquivos.length > vagas && `O limite é de ${MAX_FOTOS} fotos. As que passaram do limite não foram enviadas.`,
+      arquivos.length > vagas && `O limite é de ${limite} fotos. As que passaram do limite não foram enviadas.`,
     ].filter(Boolean);
     setErro(avisos.join(" "));
   }
@@ -71,8 +88,9 @@ export function Fotos({ anuncio, fotos, aoMudar }: { anuncio: string; fotos: Fot
   return (
     <section>
       <h2 className="text-2xl font-semibold">Fotos</h2>
-      <p className="mt-2 text-lg">Até {MAX_FOTOS} fotos. A primeira é a capa. Use só fotos que você tem o direito de publicar.</p>
+      <p className="mt-2 text-lg">Até {limite} fotos{plano ? ` no plano ${plano}` : ", conforme o plano"}. A primeira é a capa. Use só fotos que você tem o direito de publicar.</p>
       {erro && <div className="mt-4"><Aviso tipo="erro">{erro}</Aviso></div>}
+      {plano && lista.length > limite && <div className="mt-4"><Aviso tipo="erro">O plano {plano} aceita {limite} fotos. Apague {lista.length - limite} para o anúncio poder ser publicado.</Aviso></div>}
       <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {lista.map((f, i) => (
           <li key={f.id}>
@@ -87,7 +105,7 @@ export function Fotos({ anuncio, fotos, aoMudar }: { anuncio: string; fotos: Fot
           </li>
         ))}
       </ul>
-      {lista.length < MAX_FOTOS && (
+      {lista.length < limite && (
         <label className="mt-5 block text-lg font-semibold">
           Adicionar fotos
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={Boolean(ocupado)} onChange={enviar}

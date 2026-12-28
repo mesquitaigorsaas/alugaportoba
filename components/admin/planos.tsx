@@ -31,7 +31,7 @@ export function Planos() {
 
   return (
     <div className="text-lg">
-      <p className="max-w-2xl">Preços, oferta e benefícios aparecem na página inicial assim que você salva. Os limites ainda não travam os anúncios sozinhos: confira ao aprovar.</p>
+      <p className="max-w-2xl">Preços, oferta e benefícios aparecem na página inicial assim que você salva. Os limites valem na hora de publicar e de enviar fotos. O que já está no ar não sai por causa de uma mudança aqui.</p>
       <div className="mt-10 grid gap-14 lg:grid-cols-2">{planos.map((p) => <Formulario key={p.id} inicial={p} />)}</div>
     </div>
   );

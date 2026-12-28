@@ -74,6 +74,29 @@ test("painel: anunciante sem conta, destaque, exclusão, destinos, planos e equi
   const linha = page.getByRole("listitem").filter({ hasText: titulo });
   await expect(linha.getByRole("link", { name: negocio })).toBeVisible();
   await linha.getByRole("button", { name: "Aprovar e publicar" }).click();
+  await expect(page.getByText("o anunciante não tem plano em dia")).toBeVisible();
+
+  // Chave Pix, pedido em nome do anunciante e pagamento confirmado.
+  await menu("Assinaturas");
+  await page.getByLabel("Chave Pix").fill("12345678901");
+  await page.getByLabel("Nome que aparece no Pix").fill("EMPRESA DE TESTE");
+  await page.getByRole("button", { name: "Salvar ajustes" }).click();
+  await expect(page.getByText("CPF não é aceito")).toBeVisible();
+  await page.getByLabel("Chave Pix").fill("123e4567-e89b-12d3-a456-426614174000");
+  await page.getByRole("button", { name: "Salvar ajustes" }).click();
+  await expect(page.getByText("Ajustes salvos.")).toBeVisible();
+  await page.goto(anunciante);
+  await page.getByText("Trimestral", { exact: true }).click();
+  await page.getByRole("radio", { name: /^Essencial/ }).check();
+  await page.getByRole("button", { name: "Registrar pedido" }).click();
+  await expect(page.getByRole("heading", { name: "Aguardando pagamento" })).toBeVisible();
+  await expect(page.getByLabel("Código Pix")).toHaveValue(/br\.gov\.bcb\.pix.*540599\.90/);
+  await menu("Assinaturas");
+  await page.getByRole("listitem").filter({ hasText: negocio }).getByRole("button", { name: "Confirmar pagamento" }).click();
+  await expect(page.getByText("Pagamento confirmado.")).toBeVisible();
+  await semRolagem("assinaturas");
+  await page.goto("/admin/anuncios/");
+  await linha.getByRole("button", { name: "Aprovar e publicar" }).click();
   await expect(page.getByText("publicado.")).toBeVisible();
   await page.getByLabel("Situação").selectOption("published");
   await page.getByLabel("Nome da hospedagem").fill(sufixo);
