@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CAMPOS_PLANO, reais, type Plano } from "@/lib/planos";
+import { CAMPOS_PLANO, type Plano } from "@/lib/planos";
 import { linkWhatsApp } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import { botaoEscuro } from "./blocos";
@@ -33,7 +33,7 @@ export function Promocao() {
       {vagas !== null && <p className="mt-4 text-xl font-bold">{vagas === 1 ? "Resta só 1 vaga." : `Restam ${vagas} vagas.`}</p>}
       <p className="mt-4 text-lg">Entre agora, receba contatos no seu WhatsApp e só depois decida se quer continuar.</p>
       <ul className="mt-5 space-y-2 text-lg font-medium">
-        {[`Plano ${plano.name} completo no período grátis`, "Sem cobrança automática quando ele terminar", `Depois, ${reais(Number(plano.price_annual) / 12)} por mês no plano anual (${reais(Number(plano.price_annual))} à vista)`].map((t) => (
+        {[`Plano ${plano.name} completo no período grátis`, "Sem cobrança automática quando ele terminar", "Depois, você escolhe se vai querer o plano Trimestral, Semestral ou Anual!"].map((t) => (
           <li key={t} className="flex gap-3">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="mt-1 size-5 shrink-0"><path d="m4 12.5 5 5L20 6.5" /></svg>
             <span className="min-w-0">{t}</span>
