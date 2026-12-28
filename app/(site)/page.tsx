@@ -40,8 +40,8 @@ export default function Inicio() {
           <p className="mt-5 max-w-xl text-lg sm:text-xl">
             Pousadas, hotéis, casas de temporada e apartamentos em Porto Seguro, Arraial d’Ajuda, Trancoso e Caraíva. Você fala direto com quem recebe.
           </p>
-          <Image src={cabralzinho} alt="Cabralzinho, mascote do Aluga Porto, dando boas-vindas" priority className="mt-2 ml-auto h-52 w-auto sm:h-72 lg:absolute lg:right-10 lg:bottom-14 lg:mt-0 lg:h-[23rem]" />
-          <div className="relative -mt-14 translate-y-10 text-tinta lg:mt-20"><Busca /></div>
+          <Image src={cabralzinho} alt="Cabralzinho, mascote do Aluga Porto, dando boas-vindas" priority className="relative z-10 mt-2 [clip-path:polygon(0_0,100%_0,100%_100%,27%_100%,27%_93%,0_93%)] ml-auto h-60 w-auto sm:h-80 lg:absolute lg:right-10 lg:bottom-[5.25rem] lg:mt-0 lg:h-[25rem]" />
+          <div className="relative -mt-11 translate-y-10 text-tinta lg:mt-20"><Busca /></div>
         </div>
       </section>
 

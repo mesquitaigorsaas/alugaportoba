@@ -48,8 +48,9 @@ test("painel: anunciante sem conta, destaque, exclusão, destinos, planos e equi
   const titulo = `Hospedagem ${sufixo}`;
   await menu("Anunciantes");
   await page.getByRole("link", { name: "Cadastrar anunciante" }).click();
-  await page.getByLabel("Nome comercial").fill(negocio);
+  // A lista também tem um campo "Nome comercial": o WhatsApp só existe no formulário.
   await page.getByLabel("WhatsApp com DDD").fill("(73) 99999-0000");
+  await page.getByLabel("Nome comercial").fill(negocio);
   await page.getByLabel(/O anunciante autorizou/).check();
   await page.getByRole("button", { name: "Cadastrar" }).click();
   await expect(page.getByRole("heading", { name: negocio })).toBeVisible();
