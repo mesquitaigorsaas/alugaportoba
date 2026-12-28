@@ -166,8 +166,8 @@ test("assinatura: anunciante só consulta a sua", async () => {
   const s = { advertiser_id: p.ana.anunciante, plan_id: plano.id, start_date: "2026-01-01", expiration_date: "2026-02-01" };
   negado(await p.ana.c.from("subscriptions").insert(s).select(), "anunciante criar assinatura");
   const [ass] = feito(await p.chefe.c.from("subscriptions").insert(s).select());
-  feito(await p.ana.c.from("subscriptions").select("id"));
-  negado(await p.invasor.c.from("subscriptions").select("id"), "ver assinatura alheia");
+  feito(await p.ana.c.from("subscriptions").select("id").eq("id", ass.id));
+  negado(await p.invasor.c.from("subscriptions").select("id").eq("id", ass.id), "ver assinatura alheia");
   negado(await p.ana.c.from("subscriptions").update({ expiration_date: "2030-01-01" }).eq("id", ass.id).select(), "estender");
 });
 

@@ -120,7 +120,7 @@ export function Assinaturas() {
                         </form>
                       )}
                       {["pedido", "vencendo", "tolerancia", "vencida"].includes(momento(a)) && (
-                        <a className={`${linkTexto} mr-6 inline-flex min-h-11 items-center`} target="_blank" rel="noopener" href={linkWhatsApp(pedido ? "Olá! Aqui é do Aluga Porto. Sobre o pagamento do seu plano:" : `Olá! Aqui é do Aluga Porto. O seu plano ${a.plans?.name ?? ""} vence em ${mostrarData(a.expiration_date)}. Quer renovar?`, a.advertisers.whatsapp)}>Falar no WhatsApp</a>
+                        <a className={`${linkTexto} mr-6 inline-flex min-h-11 items-center`} target="_blank" rel="noopener" href={linkWhatsApp(pedido ? "Olá! Aqui é do Aluga Porto. Sobre o pagamento do seu plano:" : `Olá! Aqui é do Aluga Porto. O seu plano ${a.plans?.name ?? ""} ${momento(a) === "vencendo" ? "vence" : "venceu"} em ${mostrarData(a.expiration_date)}. Quer renovar?`, a.advertisers.whatsapp)}>Falar no WhatsApp</a>
                       )}
                       {acesso.principal && ["em-dia", "vencendo", "tolerancia", "futura"].includes(momento(a)) && <button type="button" disabled={ocupado} onClick={() => encerrar(a)} className={`${linkTexto} min-h-11`}>Encerrar plano</button>}
                     </li>

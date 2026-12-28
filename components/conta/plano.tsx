@@ -98,7 +98,7 @@ export function PlanoDoAnunciante({ anunciante, principal = false }: { anunciant
               ))}
             </dl>
             {momento(atual) === "tolerancia" && !proxima && <div className="mt-5"><Aviso tipo="erro">O plano venceu. O anúncio fica no ar até {mostrarData(somarDias(atual.expiration_date, 5))}. Renove para ele continuar.</Aviso></div>}
-            {momento(atual) === "vencendo" && !proxima && <div className="mt-5"><Aviso tipo="ok">Renove agora e os dias que faltam continuam valendo: o novo período começa quando este terminar.</Aviso></div>}
+            {momento(atual) === "vencendo" && !proxima && !pedido && <div className="mt-5"><Aviso tipo="ok">Renove agora e os dias que faltam continuam valendo: o novo período começa quando este terminar.</Aviso></div>}
           </>
         ) : <p className="mt-3 max-w-2xl">{principal ? "Os anúncios deste anunciante só aparecem no site com um plano em dia." : "Escolha um plano para o seu anúncio aparecer na busca e receber contatos direto no seu WhatsApp. Sem comissão sobre as reservas."}</p>}
         {proxima && <p className="mt-5">Próximo período já pago: <strong>{proxima.plans?.name}</strong>, {nomesDosPeriodos[proxima.period]}, de {mostrarData(proxima.start_date)} a {mostrarData(proxima.expiration_date)}.</p>}
