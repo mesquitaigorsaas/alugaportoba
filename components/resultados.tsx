@@ -91,8 +91,8 @@ export function Resultados() {
 
   return (
     <>
-      <form key={chave} onSubmit={filtrar} className="rounded-3xl bg-areia p-5 sm:p-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr_1fr_auto] lg:items-end">
+      <form key={chave} onSubmit={filtrar} className="col-span-full rounded-3xl bg-areia p-5 sm:p-6 lg:col-span-1 lg:col-start-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.15fr_auto] lg:items-end lg:gap-x-3 xl:gap-x-4">
           <label className="font-semibold">Destino
             <select name="destino" defaultValue={destino?.slug ?? ""} className={campo}>
               <option value="">Todos os destinos</option>
@@ -106,19 +106,12 @@ export function Resultados() {
             </select>
           </label>
           <FaixaPreco min={lerFaixa(filtros.get("min"), 0)} max={lerFaixa(filtros.get("max"), PRECO_MAXIMO)} />
-          <label className="font-semibold">Ordenar por
-            <select name="ordem" defaultValue={filtros.get("ordem") ?? ""} className={campo}>
-              <option value="">Relevância</option>
-              <option value="menor">Menor preço</option>
-              <option value="maior">Maior preço</option>
-            </select>
-          </label>
-          <div className="grid gap-5 sm:col-span-full lg:order-last lg:mt-1 lg:grid-cols-[1.6fr_1fr]">
+          <div className="grid gap-5 sm:col-span-full lg:order-1 lg:mt-1 lg:grid-cols-[1.75fr_1fr]">
             <p className="-mb-2 text-sm lg:col-span-full">Se você não marcar nenhuma opção, aparecem todas as hospedagens, com ou sem esses itens.</p>
             {gruposDeItens.map((g) => (
               <fieldset key={g.tipo}>
                 <legend className="font-semibold">{g.nome}</legend>
-                <div className={`mt-1 grid grid-cols-2 gap-x-4 ${g.tipo === "amenity" ? "sm:grid-cols-3" : ""}`}>
+                <div className={`mt-1 grid grid-cols-2 gap-x-4 lg:gap-x-3 ${g.tipo === "amenity" ? "sm:grid-cols-3" : ""}`}>
                   {g.itens.map((i) => (
                     <label key={i.slug} className="flex min-h-11 items-center gap-2.5 text-base leading-tight">
                       <input type="checkbox" name="itens" value={i.slug} defaultChecked={marcados.includes(i.slug)} className="size-5 shrink-0 accent-mar" />
@@ -129,11 +122,19 @@ export function Resultados() {
               </fieldset>
             ))}
           </div>
-          <button type="submit" className="h-13 rounded-xl bg-sol px-8 text-lg font-bold transition-colors hover:bg-tinta hover:text-white">Buscar</button>
+          <label className="font-semibold lg:order-1">Ordenar por
+            <select name="ordem" defaultValue={filtros.get("ordem") ?? ""} className={campo}>
+              <option value="">Relevância</option>
+              <option value="menor">Menor preço</option>
+              <option value="maior">Maior preço</option>
+            </select>
+          </label>
+          <p className="self-end text-base lg:order-1 lg:col-span-3 lg:self-center lg:pt-6">Ao limitar o preço, as hospedagens com preço sob consulta não aparecem.</p>
+          <button type="submit" className="h-13 rounded-xl bg-sol px-8 sm:col-span-full lg:col-span-1 lg:px-5 xl:px-8 text-lg font-bold transition-colors hover:bg-tinta hover:text-white">Buscar</button>
         </div>
-        <p className="mt-4 text-base">Ao limitar o preço, as hospedagens com preço sob consulta não aparecem.</p>
       </form>
 
+      <div className="col-span-full">
       <div aria-live="polite" className="mt-10">
         {!pronta && <p className="text-lg">Buscando hospedagens…</p>}
         {pronta?.falhou && <Aviso tipo="erro">Não conseguimos buscar agora. Confira sua internet e tente de novo.</Aviso>}
@@ -168,6 +169,7 @@ export function Resultados() {
           </ul>
         </section>
       )}
+      </div>
     </>
   );
 }
