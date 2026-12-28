@@ -3,10 +3,14 @@ import caraiva from "@/public/fotos/caraiva.webp";
 import coqueiros from "@/public/fotos/coqueiros.webp";
 import espelho from "@/public/fotos/espelho.webp";
 import espelhoMata from "@/public/fotos/espelho-mata.webp";
+import exemploBanheiro from "@/public/fotos/exemplo/banheiro.webp";
 import exemploCafe from "@/public/fotos/exemplo/cafe.webp";
+import exemploFachada from "@/public/fotos/exemplo/fachada.webp";
 import exemploPiscina from "@/public/fotos/exemplo/piscina.webp";
 import exemploQuarto from "@/public/fotos/exemplo/quarto.webp";
-import exemploRede from "@/public/fotos/exemplo/rede.webp";
+import exemploQuarto2 from "@/public/fotos/exemplo/quarto-2.webp";
+import exemploRecepcao from "@/public/fotos/exemplo/recepcao.webp";
+import exemploVaranda from "@/public/fotos/exemplo/varanda.webp";
 import portoSeguro from "@/public/fotos/porto-seguro.webp";
 import trancoso from "@/public/fotos/trancoso.webp";
 import type { StaticImageData } from "next/image";
@@ -36,10 +40,14 @@ export const fotos = {
 
 const cc0 = { licenca: "CC0 1.0", licencaUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br" };
 
-// Fotos ilustrativas do anúncio de exemplo. A primeira é a capa. Não são de hospedagens da região.
+// Fotos ilustrativas do anúncio de exemplo, 8 como no plano Essencial. A primeira é a capa. Não são de hospedagens da região.
 export const fotosDoExemplo: Foto[] = [
+  { ...cc0, src: exemploFachada, alt: "Foto ilustrativa: fachada iluminada e piscina ao entardecer", autor: "Dhaval Prajapati / WordPress Photos", origem: "https://wordpress.org/photos/photo/123668439c/" },
   { ...cc0, src: exemploPiscina, alt: "Foto ilustrativa: piscina com coqueiros e guarda-sóis", autor: "Rawpixel", origem: "https://www.rawpixel.com/image/6076736/swimming-pool-hotel-resort" },
-  { ...cc0, src: exemploQuarto, alt: "Foto ilustrativa: quarto com cama de casal e varanda", autor: "Travel Adventures / StockSnap", origem: "https://stocksnap.io/photo/hotel-bed-XVTMPEYKEE" },
-  { ...cc0, src: exemploCafe, alt: "Foto ilustrativa: mesa de café da manhã com suco e croissant", autor: "Matt Bango / StockSnap", origem: "https://stocksnap.io/photo/breakfast-table-BT5N1WHKER" },
-  { ...cc0, src: exemploRede, alt: "Foto ilustrativa: rede com almofada", autor: "Freestocks.org / StockSnap", origem: "https://stocksnap.io/photo/hammock-relax-DSSPYT64JZ" },
+  { ...cc0, src: exemploRecepcao, alt: "Foto ilustrativa: recepção com balcão, sofás e vista para o jardim", autor: "MyStockPhotos / Flickr", origem: "https://www.flickr.com/photos/136375272@N05/46540206514" },
+  { ...cc0, src: exemploQuarto, alt: "Foto ilustrativa: quarto amplo com cama de casal e sofá", autor: "Rubel Miah / WordPress Photos", origem: "https://wordpress.org/photos/photo/24689419ca/" },
+  { ...cc0, src: exemploQuarto2, alt: "Foto ilustrativa: segundo quarto, com cama de casal", autor: "Pritam Sonone / WordPress Photos", origem: "https://wordpress.org/photos/photo/1276a00258/" },
+  { ...cc0, src: exemploBanheiro, alt: "Foto ilustrativa: banheiro com banheira e box de vidro", autor: "Rawpixel", origem: "https://www.rawpixel.com/image/6042774/photo-image-public-domain-house-home" },
+  { ...cc0, src: exemploCafe, alt: "Foto ilustrativa: mesa de café da manhã com frutas e suco", autor: "Brooke Lark / StockSnap", origem: "https://stocksnap.io/photo/food-juice-YZ2A2EWRRP" },
+  { ...cc0, src: exemploVaranda, alt: "Foto ilustrativa: varanda com redes e cadeiras de balanço", autor: "Camila Rayza Mendoza Vargas / WordPress Photos", origem: "https://wordpress.org/photos/photo/9136a0796c/" },
 ];

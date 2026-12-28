@@ -169,6 +169,7 @@ test("anúncio de exemplo: aparece nos 4 destinos, avisa que não existe e não 
     await expect(page.getByText("Anúncio de exemplo", { exact: true })).toHaveCount(1);
     await page.getByRole("link", { name: "Pousada Exemplo" }).click();
     await expect(page.getByText("Esta hospedagem não existe e não aceita reservas.")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Ampliar/ })).toHaveCount(8);
     await expect(page.getByRole("link", { name: "Procurar no mapa" })).toHaveAttribute("href", /maps\/search.*Porto%20Seguro/);
     await expect(page.getByRole("link", { name: "Consultar disponibilidade" })).toHaveCount(0);
     await page.getByRole("button", { name: "Consultar disponibilidade" }).click();

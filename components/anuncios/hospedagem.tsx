@@ -92,7 +92,7 @@ function Detalhes({ a, contato, exemplo = false }: { a: Anuncio; contato: Contat
 
   return (
     <article className="space-y-10">
-      {exemplo && <Aviso tipo="ok"><strong>Anúncio de exemplo.</strong> Esta hospedagem não existe e não aceita reservas. A página mostra como o seu anúncio pode ficar.</Aviso>}
+      {exemplo && <Aviso tipo="ok"><strong>Anúncio de exemplo.</strong> Esta hospedagem não existe e não aceita reservas. A página mostra como o seu anúncio pode ficar no plano Essencial, com até 8 fotos.</Aviso>}
       {a.status !== "published" && <Aviso tipo="ok">Prévia do anúncio. Situação: {situacoes[a.status]}. Os visitantes não veem esta página.</Aviso>}
       <header>
         <p className="text-lg"><Link className={linkTexto} href={`/hospedagens?destino=${a.destinations.slug}`}>{a.destinations.name}</Link>, {a.accommodation_categories.name}</p>

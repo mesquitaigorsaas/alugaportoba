@@ -10,8 +10,8 @@ const itens = ["internet", "piscina", "tv", "ar-condicionado", "geladeira-frigob
 
 const descricao = [
   "Acorde sem pressa, tome um café da manhã caprichado e passe o dia entre a piscina e a praia. Na Pousada Exemplo, casais, famílias e amigos encontram sossego, sombra de coqueiro e tempo para aproveitar a Bahia.",
-  "Quartos para descansar de verdade\nDois quartos para até 4 hóspedes, com cama de casal, ar-condicionado, TV, frigobar e varanda. Roupa de cama e toalhas já estão incluídas.",
-  "Piscina e jardim\nEspreguiçadeira, guarda-sol e uma rede esperando por você no fim da tarde.",
+  "Quartos para descansar de verdade\nDois quartos para até 4 hóspedes, com cama de casal, ar-condicionado, TV e frigobar. Roupa de cama e toalhas já estão incluídas.",
+  "Piscina e varanda\nEspreguiçadeiras, guarda-sol e redes esperando por você no fim da tarde.",
   "Café da manhã incluído\nFrutas, pães, bolos, sucos e café todos os dias, das 7h30 às 10h. Você não paga nada a mais.",
   "Entrada e saída\nChegue a partir das 14h e saia até as 12h. Precisa de outro horário? É só combinar.",
   "Bom saber\nInternet sem fio em todos os ambientes e rampa na entrada. É proibido fumar nos quartos.",
