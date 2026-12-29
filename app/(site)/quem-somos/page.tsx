@@ -3,7 +3,13 @@ import Image from "next/image";
 import { Corpo, Topo } from "@/components/blocos";
 import cabralzinho from "@/public/marca/cabralzinho.webp";
 
-export const metadata: Metadata = { title: "Quem somos" };
+import { dadosDaPagina } from "@/lib/seo";
+
+export const metadata: Metadata = dadosDaPagina({
+  titulo: "Quem somos",
+  descricao: "Conheça o Aluga Porto, que aproxima turistas e hospedagens de Porto Seguro, Arraial d’Ajuda, Trancoso e Caraíva.",
+  caminho: "/quem-somos/",
+});
 
 export default function QuemSomos() {
   return (

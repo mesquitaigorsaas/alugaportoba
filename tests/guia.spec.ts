@@ -10,7 +10,10 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
   test.setTimeout(120_000);
   const erros: string[] = [];
   const visitante = await (await browser.newContext()).newPage();
-  for (const p of [page, visitante]) p.on("pageerror", (e) => erros.push(e.message));
+  for (const p of [page, visitante]) {
+    p.on("pageerror", (e) => erros.push(e.message));
+    p.on("console", (m) => { if (m.text().includes("Content Security Policy")) erros.push(m.text()); });
+  }
 
   const sufixo = randomUUID().slice(0, 8);
   const nome = `Praia Exemplo ${sufixo}`;
@@ -87,7 +90,7 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
 
   const paginas: [string, string][] = [
     ["/praias/", "Praia do Mutá"], ["/o-que-fazer/?tema=natureza", "Rio Trancoso"], ["/caraiva/", "Praia do Satu"],
-    ["/praias/ver/?p=trancoso/espelho", "Onde ficar em Trancoso"], ["/o-que-fazer/ver/?p=arraial-dajuda/eco-parque", "Para visitar"],
+    ["/praias/ver/?p=trancoso/espelho", "Onde ficar em Trancoso"], ["/praias/trancoso/espelho/", "Onde ficar em Trancoso"], ["/o-que-fazer/ver/?p=arraial-dajuda/eco-parque", "Para visitar"],
   ];
   await visitante.setViewportSize({ width: 360, height: 800 });
   for (const [endereco, marca] of paginas) {
@@ -97,6 +100,13 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
   }
   await visitante.goto("/praias/ver/?p=arraial-dajuda/mucuge");
   await expect(visitante.getByRole("link", { name: "CC BY 3.0" })).toBeVisible();
+  // Sem o banco, a página pronta continua inteira. Endereço sem a ficha leva ao guia do destino.
+  await visitante.route("**/rest/v1/**", (r) => r.abort());
+  await visitante.goto("/praias/trancoso/espelho/");
+  await expect(visitante.getByRole("heading", { name: "Como chegar" })).toBeVisible();
+  await visitante.unroute("**/rest/v1/**");
+  await visitante.goto("/praias/caraiva/");
+  await expect(visitante).toHaveURL(/\/praias\/\?destino=caraiva/);
   await visitante.goto("/creditos/");
   const imagens = visitante.locator("main img");
   await expect(imagens).toHaveCount(50);

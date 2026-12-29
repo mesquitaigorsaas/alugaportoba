@@ -13,9 +13,13 @@ import { Avaliacoes } from "./avaliacoes";
 
 type Pagina = { chave: string; ficha: Ficha | null; falhou: boolean };
 
-export function PaginaDaFicha({ tipo }: { tipo: Tipo }) {
-  const chave = useSearchParams().get("p") ?? "";
-  const [pagina, setPagina] = useState<Pagina | null>(null);
+export function FichaPeloEndereco({ tipo }: { tipo: Tipo }) {
+  return <PaginaDaFicha tipo={tipo} chave={useSearchParams().get("p") ?? ""} />;
+}
+
+/** "inicial" vem pronta na página. A consulta ao banco traz o que mudou desde então. */
+export function PaginaDaFicha({ tipo, chave, inicial }: { tipo: Tipo; chave: string; inicial?: Ficha }) {
+  const [pagina, setPagina] = useState<Pagina | null>(inicial ? { chave, ficha: inicial, falhou: false } : null);
   const g = guia[tipo];
 
   useEffect(() => {
@@ -28,12 +32,12 @@ export function PaginaDaFicha({ tipo }: { tipo: Tipo }) {
       return { chave, ficha: data, falhou: Boolean(error) };
     }
     void abrir().then((p) => {
-      if (!ativo) return;
+      if (!ativo || (p.falhou && inicial)) return;
       setPagina(p);
-      if (p.ficha) document.title = `${p.ficha.name}, ${p.ficha.destinations.name} | Aluga Porto`;
+      if (p.ficha && !inicial) document.title = `${p.ficha.name}, ${p.ficha.destinations.name} | Aluga Porto`;
     });
     return () => { ativo = false; };
-  }, [chave, tipo]);
+  }, [chave, tipo, inicial]);
 
   if (pagina?.chave !== chave) return <p role="status" className="text-lg">Abrindo o guia…</p>;
   const f = pagina.ficha;
@@ -81,7 +85,7 @@ export function PaginaDaFicha({ tipo }: { tipo: Tipo }) {
           ))}
           <a className={botaoLinha} target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${f.name}, ${lugar}, Bahia`)}`}>Procurar no mapa</a>
           <p className="text-base">
-            {f.reviewed_at && `Informações conferidas em ${new Date(f.reviewed_at).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}. `}
+            {f.reviewed_at && `Informações conferidas em ${new Date(f.reviewed_at).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" })}. `}
             Acesso, estrutura e horários podem mudar. Confirme antes de ir.{" "}
             <a className={linkTexto} href={linkWhatsApp(`Olá! Vi uma informação para corrigir no guia do Aluga Porto: ${f.name}, ${lugar}.`)}>Avisar sobre um erro</a>
           </p>

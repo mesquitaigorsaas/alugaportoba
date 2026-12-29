@@ -6,7 +6,13 @@ import { linkDoAnuncio } from "@/lib/anuncios";
 import { fotos } from "@/lib/fotos";
 import { linkWhatsApp } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Anuncie sua hospedagem" };
+import { dadosDaPagina } from "@/lib/seo";
+
+export const metadata: Metadata = dadosDaPagina({
+  titulo: "Anuncie sua hospedagem",
+  descricao: "Divulgue sua pousada, hotel ou casa de temporada em Porto Seguro, Arraial d’Ajuda, Trancoso ou Caraíva, sem comissão sobre reservas.",
+  caminho: "/anuncie/",
+});
 
 const vantagens = [
   ["Sem comissão sobre reservas", "O hóspede combina e paga direto a você."],

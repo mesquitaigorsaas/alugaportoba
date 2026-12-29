@@ -4,7 +4,13 @@ import { Suspense } from "react";
 import { Resultados } from "@/components/resultados";
 import cabralzinho from "@/public/marca/cabralzinho-mapa.webp";
 
-export const metadata: Metadata = { title: "Busque hospedagem" };
+import { dadosDaPagina } from "@/lib/seo";
+
+export const metadata: Metadata = dadosDaPagina({
+  titulo: "Hospedagens no Litoral Sul da Bahia",
+  descricao: "Busque pousadas, hotéis, casas e quartos em Porto Seguro, Arraial d’Ajuda, Trancoso e Caraíva e fale direto com o anunciante.",
+  caminho: "/hospedagens/",
+});
 
 export default function Hospedagens() {
   return (

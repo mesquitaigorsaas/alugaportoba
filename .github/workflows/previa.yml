@@ -4,6 +4,9 @@ on:
   push:
     branches: [main, 'etapa-*']
   workflow_dispatch:
+  # Todo dia às 5h da Bahia: textos e anúncios novos ganham página pronta para o Google.
+  schedule:
+    - cron: '0 8 * * *'
 
 permissions:
   contents: read
@@ -24,7 +27,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BASE_PATH: /alugaportoba
-      # Endereço e chave pública do projeto no Supabase. Vazios: a conta fica fechada.
+      SITE_URL: https://mesquitaigorsaas.github.io/alugaportoba
+      # Na publicação oficial (Etapa 10): SITE_NO_AR "1" libera o Google e tira o aviso de prévia.
+      SITE_NO_AR: ""
+      # Endereço e chave pública do projeto no Supabase. O guia é lido daqui ao montar o site.
       NEXT_PUBLIC_SUPABASE_URL: "https://ukcvwhncttrbyywkghie.supabase.co"
       NEXT_PUBLIC_SUPABASE_KEY: "sb_publishable_VkzU-WuXF9oaN0VdET6U5Q_XoLyDEvq"
     steps:
@@ -38,6 +44,7 @@ jobs:
       - run: node --test tests/descricao.test.mjs tests/assinaturas.test.mjs 2>&1 | tee -a saida.txt
       - run: npm run build 2>&1 | tee -a saida.txt
       - run: node scripts/verificar-links.mjs 2>&1 | tee -a saida.txt
+      - run: node scripts/verificar-google.mjs 2>&1 | tee -a saida.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "@playwright/test";
@@ -42,6 +43,13 @@ test("painel: anunciante sem conta, destaque, exclusão, destinos, planos e equi
   await page.getByRole("link", { name: /Abrir a administração/ }).click();
   await expect(page.getByRole("heading", { name: "Números" })).toBeVisible();
   await semRolagem("resumo-celular");
+
+  // A cópia de segurança abre como ZIP e traz os dados.
+  const [baixado] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar cópia" }).click()]);
+  await expect(page.getByText("Cópia pronta:")).toBeVisible();
+  const copia = await baixado.path();
+  execFileSync("unzip", ["-tq", copia]);
+  expect(JSON.parse(execFileSync("unzip", ["-p", copia, "dados/beaches.json"], { encoding: "utf8" })).length).toBeGreaterThan(10);
 
   // Anunciante cadastrado pela equipe, com anúncio criado em nome dele.
   const negocio = `Pousada da equipe ${sufixo}`;

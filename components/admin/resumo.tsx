@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Numeros } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
+import { CopiaDeSeguranca } from "./copia";
 import { AindaFechado, Aviso, linkTexto, SoEquipe, useAcesso } from "../conta/comum";
 
 function Tabela({ titulo, linhas }: { titulo: string; linhas: Numeros["by_destination"] }) {
@@ -95,6 +96,7 @@ export function Resumo() {
           </div>
         </>
       )}
+      {acesso.principal && <CopiaDeSeguranca />}
     </div>
   );
 }

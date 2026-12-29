@@ -4,7 +4,13 @@ import { botaoEscuro, botaoLinha, Corpo, Topo } from "@/components/blocos";
 import { FACEBOOK, INSTAGRAM, linkWhatsApp } from "@/lib/site";
 import cabralzinho from "@/public/marca/cabralzinho-celular.webp";
 
-export const metadata: Metadata = { title: "Contato" };
+import { dadosDaPagina } from "@/lib/seo";
+
+export const metadata: Metadata = dadosDaPagina({
+  titulo: "Contato",
+  descricao: "Fale com o Aluga Porto pelo WhatsApp para encontrar hospedagem ou anunciar no Litoral Sul da Bahia.",
+  caminho: "/contato/",
+});
 
 export default function Contato() {
   return (

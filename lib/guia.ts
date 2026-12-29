@@ -55,7 +55,9 @@ export const textos: Record<Tipo, { campo: "how_to_get_there" | "characteristics
   ],
 };
 
-export const linkDaFicha = (tipo: Tipo, f: Pick<Ficha, "slug" | "destinations">) => `${guia[tipo].base}/ver?p=${f.destinations.slug}/${f.slug}`;
+/** Publicada: endereço próprio, que o Google lê. Rascunho: página que consulta o banco na hora. */
+export const linkDaFicha = (tipo: Tipo, f: Pick<Ficha, "slug" | "destinations"> & { status?: Ficha["status"] }) =>
+  f.status && f.status !== "published" ? `${guia[tipo].base}/ver?p=${f.destinations.slug}/${f.slug}` : `${guia[tipo].base}/${f.destinations.slug}/${f.slug}/`;
 
 export const arquivoDoGuia = (nome: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/fotos/guia/${nome}.webp`;
 

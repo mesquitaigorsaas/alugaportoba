@@ -28,13 +28,17 @@ const vantagens = [
 ];
 
 export function Hospedagem() {
-  const chave = useSearchParams().get("h") ?? "";
-  const exemplo = exemplos.find((e) => `${e.destinations.slug}/${SLUG_EXEMPLO}` === chave);
-  return exemplo ? <Detalhes a={exemplo} contato={null} exemplo /> : <DoBanco chave={chave} />;
+  return <PaginaDaHospedagem chave={useSearchParams().get("h") ?? ""} />;
 }
 
-function DoBanco({ chave }: { chave: string }) {
-  const [pagina, setPagina] = useState<Pagina | null>(null);
+/** "inicial" vem pronta na página. A consulta ao banco traz o contato e o que mudou desde então. */
+export function PaginaDaHospedagem({ chave, inicial }: { chave: string; inicial?: Anuncio }) {
+  const exemplo = exemplos.find((e) => `${e.destinations.slug}/${SLUG_EXEMPLO}` === chave);
+  return exemplo ? <Detalhes a={exemplo} contato={null} exemplo /> : <DoBanco chave={chave} inicial={inicial} />;
+}
+
+function DoBanco({ chave, inicial }: { chave: string; inicial?: Anuncio }) {
+  const [pagina, setPagina] = useState<Pagina | null>(inicial ? { chave, anuncio: inicial, contato: null, falhou: false } : null);
 
   useEffect(() => {
     let ativo = true;
@@ -54,15 +58,15 @@ function DoBanco({ chave }: { chave: string }) {
         const { data } = await supabase.rpc("listing_contact", { listing: anuncio.id });
         contato = (data as Contato[] | null)?.[0] ?? null;
       }
-      if (!ativo) return;
+      if (!ativo || (falhou && inicial)) return;
       setPagina({ chave, anuncio, contato, falhou });
       if (!anuncio) return;
-      document.title = `${anuncio.title}, ${anuncio.destinations.name} | Aluga Porto`;
+      if (!inicial) document.title = `${anuncio.title}, ${anuncio.destinations.name} | Aluga Porto`;
       if (anuncio.status === "published") void supabase!.rpc("track_listing", { listing: anuncio.id, event: "view" }).then(() => {});
     }
     void abrir();
     return () => { ativo = false; };
-  }, [chave]);
+  }, [chave, inicial]);
 
   if (pagina?.chave !== chave) return <p role="status" className="text-lg">Abrindo a hospedagem…</p>;
   const { anuncio: a, contato } = pagina;

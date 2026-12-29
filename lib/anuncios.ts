@@ -62,8 +62,10 @@ export function enderecoDaFoto(caminho: string) {
   return supabase!.storage.from("anuncios").getPublicUrl(caminho).data.publicUrl;
 }
 
-export function linkDoAnuncio(a: { slug: string; destinations: { slug: string } }) {
-  return `/hospedagens/ver?h=${a.destinations.slug}/${a.slug}`;
+/** Publicado: endereço próprio, que o Google lê. Nos outros casos: página que consulta o banco na hora. */
+export function linkDoAnuncio(a: { slug: string; destinations: { slug: string }; status?: Situacao }) {
+  if (a.status && a.status !== "published") return `/hospedagens/ver?h=${a.destinations.slug}/${a.slug}`;
+  return `/hospedagens/${a.destinations.slug}/${a.slug}/`;
 }
 
 export function textoDoPreco(a: { nightly_price: number | null; price_type: TipoPreco }) {

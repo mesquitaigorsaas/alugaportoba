@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { fotos, type Foto } from "@/lib/fotos";
 import { destinos } from "@/lib/site";
+import { FotoDoSite } from "./foto-do-site";
 import { Seta } from "./icones";
 import { ResumoDoDestino } from "./resumo-destino";
 
@@ -24,7 +24,7 @@ export function Topo({ titulo, foto, children }: { titulo: string; foto?: Foto; 
   }
   return (
     <div className="relative isolate overflow-hidden bg-tinta text-white">
-      <Image src={foto.src} alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
+      <FotoDoSite foto={foto} primeira className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-tinta via-tinta/70 to-tinta/25 sm:bg-linear-to-r sm:from-tinta/95 sm:via-tinta/65 sm:to-transparent" />
       <div className="mx-auto flex min-h-88 max-w-6xl flex-col justify-end px-4 pt-24 pb-10 sm:min-h-112 sm:px-6 sm:pb-14">
         <h1 className="max-w-2xl text-4xl leading-[1.05] font-bold sm:text-6xl">{titulo}</h1>
@@ -46,7 +46,7 @@ export function CartoesDestinos() {
       {destinos.map((d, i) => (
         <li key={d.slug} className={larguras[i]}>
           <Link href={`/${d.slug}`} className="group relative isolate flex h-72 flex-col justify-end overflow-hidden rounded-3xl bg-tinta p-5 text-white sm:h-80 sm:p-7">
-            <Image src={fotos[d.slug].src} alt={fotos[d.slug].alt} fill sizes="(min-width: 1024px) 60vw, 100vw" className="-z-10 object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
+            <FotoDoSite foto={fotos[d.slug]} alt={fotos[d.slug].alt} className="-z-10 object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
             <span className="absolute inset-0 -z-10 bg-linear-to-t from-tinta via-tinta/60 via-50% to-transparent to-85%" />
             <h3 className="text-3xl font-bold sm:text-4xl">{d.nome}</h3>
             <p className="mt-1 max-w-sm"><ResumoDoDestino slug={d.slug} padrao={d.resumo} /></p>

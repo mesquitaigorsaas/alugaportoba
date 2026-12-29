@@ -3,17 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { fotosDaFicha, guia, linkDaFicha, type Ficha, type Tipo } from "@/lib/guia";
 import { destinos } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
-import { Aviso } from "../conta/comum";
 import { CenaDestino } from "../ilustracoes";
 
 const seletor = "mt-1 block h-13 w-full rounded-xl border border-tinta/40 bg-white px-3 text-base font-normal";
 
-function useFichas(tipo: Tipo, destino?: string) {
-  const [resposta, setResposta] = useState<{ lista: Ficha[]; falhou: boolean } | null>(null);
+function useFichas(tipo: Tipo, inicial: Ficha[], destino?: string) {
+  const [resposta, setResposta] = useState({ lista: inicial, falhou: false });
   useEffect(() => {
     let ativo = true;
     async function abrir() {
@@ -23,7 +22,7 @@ function useFichas(tipo: Tipo, destino?: string) {
         .order("display_order").order("name").overrideTypes<Ficha[], { merge: false }>();
       return { lista: data ?? [], falhou: Boolean(error) };
     }
-    void abrir().then((r) => { if (ativo) setResposta(r); });
+    void abrir().then((r) => { if (ativo && !r.falhou) setResposta(r); });
     return () => { ativo = false; };
   }, [tipo, destino]);
   return resposta;
@@ -56,16 +55,20 @@ function Cartoes({ tipo, lista }: { tipo: Tipo; lista: Ficha[] }) {
   );
 }
 
-const estado = (r: { falhou: boolean } | null) => !r
-  ? <p role="status" className="mt-4 text-lg">Abrindo o guia…</p>
-  : r.falhou && <div className="mt-4"><Aviso tipo="erro">Não conseguimos abrir o guia agora. Confira sua internet e recarregue a página.</Aviso></div>;
+type Guia = { tipo: Tipo; inicial: Ficha[] };
 
-/** Guia completo, com filtros que ficam no endereço da página. */
-export function GuiaCompleto({ tipo }: { tipo: Tipo }) {
+/** Guia completo, com filtros que ficam no endereço da página. A lista já vem pronta, sem esperar o banco. */
+export function GuiaCompleto(props: Guia) {
+  return <Suspense fallback={<GuiaFiltrado {...props} filtros={new URLSearchParams()} />}><GuiaPeloEndereco {...props} /></Suspense>;
+}
+
+function GuiaPeloEndereco(props: Guia) {
+  return <GuiaFiltrado {...props} filtros={useSearchParams()} />;
+}
+
+function GuiaFiltrado({ tipo, inicial, filtros }: Guia & { filtros: URLSearchParams }) {
   const router = useRouter();
-  const filtros = useSearchParams();
-  const resposta = useFichas(tipo);
-  const lista = resposta?.lista ?? [];
+  const { lista } = useFichas(tipo, inicial);
   const temas = [...new Map(lista.flatMap((f) => f.tourism_categories ? [[f.tourism_categories.slug, f.tourism_categories.name] as const] : []))];
   const destino = destinos.find((d) => d.slug === filtros.get("destino"))?.slug ?? "";
   const tema = temas.find(([slug]) => slug === filtros.get("tema"))?.[0] ?? "";
@@ -95,8 +98,7 @@ export function GuiaCompleto({ tipo }: { tipo: Tipo }) {
           </label>
         )}
       </div>
-      {estado(resposta)}
-      {resposta && !resposta.falhou && vistas.length === 0 && <p className="mt-8 text-lg">Ainda não há sugestões com esses filtros. Escolha outro destino ou tema.</p>}
+      {vistas.length === 0 && <p className="mt-8 text-lg">Ainda não há sugestões com esses filtros. Escolha outro destino ou tema.</p>}
       {destinos.map((d) => {
         const daqui = vistas.filter((f) => f.destinations.slug === d.slug);
         return daqui.length > 0 && (
@@ -111,13 +113,12 @@ export function GuiaCompleto({ tipo }: { tipo: Tipo }) {
 }
 
 /** Fichas de um só destino, dentro da página dele. */
-export function GuiaDoDestino({ tipo, destino }: { tipo: Tipo; destino: string }) {
-  const resposta = useFichas(tipo, destino);
+export function GuiaDoDestino({ tipo, destino, inicial }: Guia & { destino: string }) {
+  const { lista } = useFichas(tipo, inicial, destino);
   return (
     <>
-      {estado(resposta)}
-      {resposta && !resposta.falhou && !resposta.lista.length && <p className="mt-4 text-lg">Ainda não há sugestões publicadas para este destino.</p>}
-      {resposta && <Cartoes tipo={tipo} lista={resposta.lista} />}
+      {!lista.length && <p className="mt-4 text-lg">Ainda não há sugestões publicadas para este destino.</p>}
+      <Cartoes tipo={tipo} lista={lista} />
     </>
   );
 }

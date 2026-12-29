@@ -1,0 +1,26 @@
+name: Vigia do site
+
+# A cada 6 horas confere o site e o banco. A visita também evita que o Supabase
+# gratuito pause por falta de uso. Se falhar, o GitHub manda e-mail ao dono.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: https://mesquitaigorsaas.github.io/alugaportoba
+      NEXT_PUBLIC_SUPABASE_URL: "https://ukcvwhncttrbyywkghie.supabase.co"
+      NEXT_PUBLIC_SUPABASE_KEY: "sb_publishable_VkzU-WuXF9oaN0VdET6U5Q_XoLyDEvq"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/vigiar.mjs

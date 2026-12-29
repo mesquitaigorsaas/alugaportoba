@@ -7,9 +7,24 @@ import { CartoesDosPlanos } from "@/components/planos";
 import { Promocao } from "@/components/promocao";
 import { Certo } from "@/components/icones";
 import { fotos } from "@/lib/fotos";
-import { linkWhatsApp } from "@/lib/site";
+import { FotoDoSite } from "@/components/foto-do-site";
+import { DadosGoogle } from "@/components/dados-google";
+import { dadosDaPagina, SITE } from "@/lib/seo";
+import { EMAIL, FACEBOOK, INSTAGRAM, linkWhatsApp, WHATSAPP } from "@/lib/site";
 import cabralzinho from "@/public/marca/cabralzinho-praia.webp";
 import cabralzinhoCelular from "@/public/marca/cabralzinho-celular.webp";
+
+export const metadata = dadosDaPagina({
+  descricao: "Pousadas, hotéis, casas de temporada, praias e passeios em Porto Seguro, Arraial d’Ajuda, Trancoso e Caraíva. Fale direto com o anunciante.",
+  caminho: "/",
+});
+
+const empresa = {
+  "@graph": [
+    { "@type": "WebSite", name: "Aluga Porto", url: `${SITE}/`, inLanguage: "pt-BR" },
+    { "@type": "Organization", name: "Aluga Porto", url: `${SITE}/`, logo: `${SITE}/marca/logo.png`, email: EMAIL, telephone: `+${WHATSAPP}`, sameAs: [INSTAGRAM, FACEBOOK] },
+  ],
+};
 
 const largura = "mx-auto max-w-6xl px-4 sm:px-6";
 const h2 = "text-3xl leading-[1.08] font-bold sm:text-5xl";
@@ -29,9 +44,10 @@ const vantagens = [
 export default function Inicio() {
   return (
     <>
+      <DadosGoogle dados={empresa} />
       <section className="relative isolate bg-tinta text-white">
         <div className="absolute inset-0 -z-10 overflow-hidden">
-          <Image src={fotos.espelho.src} alt="" fill priority sizes="100vw" className="object-cover object-[42%_50%] sm:object-[62%_50%]" />
+          <FotoDoSite foto={fotos.espelho} primeira className="object-cover object-[42%_50%] sm:object-[62%_50%]" />
           <div className="absolute inset-0 bg-linear-to-b from-tinta/90 via-tinta/55 to-tinta/10 lg:bg-linear-to-r lg:from-tinta/90 lg:via-tinta/50 lg:via-45% lg:to-transparent lg:to-80%" />
         </div>
         <div className={`${largura} relative pt-12 sm:pt-16 lg:pt-16`}>
@@ -96,7 +112,7 @@ export default function Inicio() {
             </div>
           </div>
           <div className="relative flex min-h-72 flex-col justify-end px-4 pt-48 pb-8 sm:min-h-96 sm:px-6 lg:justify-center lg:px-14 lg:py-16">
-            <Image src={fotos.coqueiros.src} alt={fotos.coqueiros.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <FotoDoSite foto={fotos.coqueiros} alt={fotos.coqueiros.alt} className="object-cover" />
             <div className="relative"><Promocao /></div>
           </div>
         </div>

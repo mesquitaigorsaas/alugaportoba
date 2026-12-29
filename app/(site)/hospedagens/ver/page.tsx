@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Corpo } from "@/components/blocos";
 import { Hospedagem } from "@/components/anuncios/hospedagem";
 
-export const metadata: Metadata = { title: "Hospedagem" };
+export const metadata: Metadata = { title: "Hospedagem", robots: { index: false, follow: true } };
 
 export default function Pagina() {
   return (
