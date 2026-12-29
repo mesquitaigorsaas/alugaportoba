@@ -2,9 +2,11 @@ name: Medidas do site no ar
 
 # Notas do Lighthouse, o medidor do Google, em um celular simulado.
 on:
-  push:
-    branches: [etapa-9-testes-finais]
-    paths: [.github/workflows/medidas.yml]
+  # Depois de cada publicação.
+  workflow_run:
+    workflows: [Prévia do site]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,6 +14,7 @@ permissions:
 
 jobs:
   medir:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:

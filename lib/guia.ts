@@ -75,6 +75,8 @@ type FotoNaTela = {
   src: string | StaticImageData;
   /** Versão menor, para os cartões. */
   capa: string | StaticImageData;
+  /** Versão para telas de celular, quando a foto cheia é pesada. */
+  celular?: string;
   alt: string;
   credito: string;
   licenca?: string;
@@ -91,7 +93,7 @@ export function fotosDaFicha(tipo: Tipo, f: Ficha): FotoNaTela[] {
   }
   const chave = `${tipo}/${f.destinations.slug}/${f.slug}`;
   const livre = fotosDoGuia[chave];
-  if (livre) return [{ ...livre, src: arquivoDoGuia(livre.arquivo), capa: arquivoDoGuia(`${livre.arquivo}-p`), credito: livre.autor }];
+  if (livre) return [{ ...livre, src: arquivoDoGuia(livre.arquivo), celular: arquivoDoGuia(`${livre.arquivo}-m`), capa: arquivoDoGuia(`${livre.arquivo}-p`), credito: livre.autor }];
   const reserva = doSite[chave];
   return reserva ? [{ ...reserva, capa: reserva.src, credito: reserva.autor }] : [];
 }

@@ -96,7 +96,10 @@ test("busca: cada filtro e ordem traz exatamente o esperado, e texto com código
     destino: destinos[i % 4], tipo: tipos[i % 6], preco: i % 7 === 6 ? null : 100 + i * 37,
     itens: itens.filter((_, j) => (i + j) % 3 === 0),
   }));
-  const { data: salvos } = await servico.from("accommodations").insert(todos.map((a, i) => ({
+  // Quem publica é a administração, com a própria conta, como no site.
+  const equipe = createClient(API_URL, process.env.ANON_KEY!, { auth: { persistSession: false } });
+  await equipe.auth.signInWithPassword({ email: (await criar("publica", "admin")).email, password: senha });
+  const { data: salvos } = await equipe.from("accommodations").insert(todos.map((a, i) => ({
     advertiser_id: anunciante, destination_id: a.destino.id, category_id: a.tipo.id, title: a.titulo, slug: `geral-${s}-${i}`, description: i === 0 ? `${codigo}\n\nTítulo ${codigo}\nTexto` : "Texto de teste.", address: i === 0 ? codigo : "Centro",
     nightly_price: a.preco, price_type: a.preco ? "nightly" : "on_request", status: "published",
   }))).select("id, slug").throwOnError();

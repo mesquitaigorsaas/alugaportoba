@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { CartaoDaHospedagem } from "@/components/anuncios/cartao";
 import { botaoLinha } from "@/components/blocos";
 import { Aviso } from "@/components/conta/comum";
@@ -44,9 +44,17 @@ async function consultar(filtros: URLSearchParams, inicio: number) {
   return busca.order("id").range(inicio, inicio + POR_PAGINA - 1).overrideTypes<Cartao[], { merge: false }>();
 }
 
+/** O formulário já vem pronto na página, para nada pular de lugar enquanto ela abre. */
 export function Resultados() {
+  return <Suspense fallback={<Busca filtros={new URLSearchParams()} />}><BuscaPeloEndereco /></Suspense>;
+}
+
+function BuscaPeloEndereco() {
+  return <Busca filtros={useSearchParams()} />;
+}
+
+function Busca({ filtros }: { filtros: URLSearchParams }) {
   const router = useRouter();
-  const filtros = useSearchParams();
   const chave = filtros.toString();
   const [resposta, setResposta] = useState<Resposta | null>(null);
   const [carregandoMais, setCarregandoMais] = useState(false);
