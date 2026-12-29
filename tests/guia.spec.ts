@@ -109,7 +109,7 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
   await expect(visitante).toHaveURL(/\/praias\/\?destino=caraiva/);
   await visitante.goto("/creditos/");
   const imagens = visitante.locator("main img");
-  await expect(imagens).toHaveCount(50);
+  await expect(imagens).toHaveCount(51);
   for (const img of await imagens.all()) {
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);

@@ -52,4 +52,5 @@ export const fotosDoGuia: Record<string, FotoDoGuia> = {
   "praias/trancoso/itaquena": { arquivo: "trancoso-itaquena", alt: "Coqueiral ao entardecer na região de Itaquena", autor: "Marcelino Dias", ...bySa("4.0"), origem: `${commons}Entardecer_no_Ref%C3%BAgio_do_Rio_dos_Frades.jpg` },
   "praias/caraiva/satu": { arquivo: "caraiva-satu", alt: "Areia clara, coqueiros e barcos na Praia do Satu", autor: "Amanda Kraemer", ...by("3.0"), origem: "https://www.youtube.com/watch?v=GzLBU6MWQAs&t=318s" },
   "atracoes/caraiva/reserva-pataxo-porto-do-boi": { arquivo: "caraiva-reserva-pataxo-porto-do-boi", alt: "Oca grande entre as árvores na aldeia Porto do Boi", autor: "Chico Abelha", ...by("3.0"), origem: "https://www.youtube.com/watch?v=HpBuotwl_PE&t=19s" },
+  "atracoes/arraial-dajuda/eco-parque": { arquivo: "arraial-dajuda-eco-parque", alt: "Piscina onde chega a tirolesa, cercada de árvores, no Eco Parque", autor: "Erik Araujo (Jeguiando)", ...by("3.0"), origem: "https://www.youtube.com/watch?v=1WyuygBNGBA" },
 };
