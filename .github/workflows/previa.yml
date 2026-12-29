@@ -93,7 +93,7 @@ jobs:
           # telas: o caminho de cada pessoa. geral: todas as páginas em 3 navegadores. copia: ensaio da restauração.
           case ${{ matrix.teste }} in
             telas) navegadores=chromium; testes='anuncios conta guia painel' ;;
-            geral) navegadores='chromium firefox webkit'; testes='geral --browser=all' ;;
+            geral) navegadores='chromium firefox webkit'; testes='geral --browser=all --workers=1' ;;
             copia) navegadores=chromium; testes='copia' ;;
           esac
           npx playwright install --with-deps $navegadores &
