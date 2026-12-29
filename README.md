@@ -10,7 +10,7 @@ Etapa atual: 8, Google, segurança e desempenho. O painel fica em `/admin`: resu
 
 Páginas do guia e dos anúncios são montadas com o que está publicado no banco (precisa das duas variáveis `NEXT_PUBLIC_SUPABASE_*`). O que mudar depois aparece na hora para quem visita, e entra na página pronta na montagem diária. Enquanto `SITE_NO_AR` não for `1`, o site inteiro fica fora do Google.
 
-`vigia.yml` confere o site e o banco a cada 6 horas. A cópia de segurança sai de `/admin`, só para o administrador principal: um ZIP com `dados/` (uma tabela por arquivo JSON) e `fotos/`. Para restaurar, aplique as migrações em um projeto novo, recrie as contas, insira os dados na ordem das migrações e envie as fotos para as pastas `anuncios` e `turismo`.
+`vigia.yml` confere o site e o banco a cada 6 horas. A cópia de segurança sai de `/admin`, só para o administrador principal: um ZIP com `dados/` (uma tabela por arquivo JSON) e `fotos/`. Para restaurar em um projeto novo, siga o começo de `scripts/restaurar.mjs`. O caminho completo é ensaiado em `tests/copia.spec.ts`.
 
 Banco: `supabase/migrations` guarda as tabelas, as permissões e as listas iniciais. Os testes de `tests/` rodam no GitHub contra um Supabase temporário, nunca contra o banco real.
 

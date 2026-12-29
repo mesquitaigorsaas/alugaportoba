@@ -37,6 +37,10 @@ async function montar(avisar: (texto: string) => void) {
     dados[nome] = await lerTabela(nome);
     arquivos.push({ nome: `dados/${nome}.json`, dados: new TextEncoder().encode(JSON.stringify(dados[nome], null, 1)) });
   }
+  // E-mails de login, para devolver o acesso às contas em uma restauração.
+  const contas = await supabase!.rpc("backup_accounts");
+  if (contas.error || contas.data.length !== dados.profiles.length) throw new Error(`contas: ${contas.error?.message ?? "lista incompleta"}`);
+  arquivos.push({ nome: "dados/contas.json", dados: new TextEncoder().encode(JSON.stringify(contas.data, null, 1)) });
   const caminhos = fotos.flatMap(([tabela, pasta]) => dados[tabela].map((f) => [pasta, String(f.image_url)] as const)).filter(([, c]) => !c.startsWith("/"));
   for (const [i, [pasta, caminho]] of caminhos.entries()) {
     avisar(`Baixando as fotos (${i + 1} de ${caminhos.length})…`);
@@ -73,7 +77,7 @@ export function CopiaDeSeguranca() {
   return (
     <section className="max-w-2xl">
       <h2 className="text-2xl font-bold">Cópia de segurança</h2>
-      <p className="mt-3">Baixe os dados e as fotos do site em um arquivo. Faça isso uma vez por semana e guarde em lugar seguro, porque ele traz telefones e nomes dos anunciantes. As senhas não entram na cópia.</p>
+      <p className="mt-3">Baixe os dados e as fotos do site em um arquivo. Faça isso uma vez por semana e guarde em lugar seguro, porque ele traz nomes, telefones e e-mails dos anunciantes. As senhas não entram na cópia.</p>
       <button type="button" onClick={baixar} disabled={andamento !== null} className={`${botaoEscuro} mt-4 disabled:opacity-60`}>Baixar cópia</button>
       <div role="status" className="mt-4">{andamento ?? (recado && <Aviso tipo={recado.tipo}>{recado.texto}</Aviso>)}</div>
     </section>

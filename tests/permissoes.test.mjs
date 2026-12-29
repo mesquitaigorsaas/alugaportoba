@@ -297,6 +297,13 @@ test("painel: equipe cadastra anunciante sem conta, e cada papel vê só o que p
   feito(await p.operador.c.from("accommodations").delete().eq("id", h.id).select("id"));
 });
 
+test("cópia de segurança: só o administrador principal lê os e-mails de login", async () => {
+  for (const c of [visitante, p.ana.c, p.editor.c, p.operador.c]) negado(await c.rpc("backup_accounts"), "ler contas");
+  const { data, error } = await p.chefe.c.rpc("backup_accounts");
+  assert.ifError(error);
+  assert.ok(data.some((c) => c.id === p.ana.id && c.email === "ana@exemplo.test"));
+});
+
 test("assinaturas: vagas grátis, pedido, Pix confirmado só pelo principal e limites", async () => {
   await criar("cris");
   const { c, anunciante } = p.cris;

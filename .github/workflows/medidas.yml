@@ -1,0 +1,35 @@
+name: Medidas do site no ar
+
+# Notas do Lighthouse, o medidor do Google, em um celular simulado.
+on:
+  push:
+    branches: [etapa-9-testes-finais]
+    paths: [.github/workflows/medidas.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        pagina: ['/', '/praias/', '/praias/trancoso/espelho/', '/hospedagens/', '/hospedagens/trancoso/anuncio-de-exemplo/']
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          for n in 1 2 3; do
+            npx --yes lighthouse@12 "https://mesquitaigorsaas.github.io/alugaportoba${{ matrix.pagina }}" --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=r$n.json
+          done
+          node -e '
+            const r = [1, 2, 3].map((n) => require(`./r${n}.json`)).sort((a, b) => a.categories.performance.score - b.categories.performance.score)[1];
+            const nota = Object.entries(r.categories).map(([k, v]) => `${k} ${Math.round(v.score * 100)}`).join(", ");
+            const m = ["largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "total-byte-weight"].map((k) => `${k} ${r.audits[k].displayValue}`).join(", ");
+            const ruins = Object.values(r.audits).filter((a) => a.score !== null && a.score < 0.9 && a.scoreDisplayMode !== "informative").map((a) => a.id).join(" ");
+            console.log(`::notice title=${{ matrix.pagina }}::${nota} | ${m} | ${ruins}`);
+          '
