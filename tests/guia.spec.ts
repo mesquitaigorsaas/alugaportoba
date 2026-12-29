@@ -99,7 +99,7 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
   await expect(visitante.getByRole("link", { name: "CC BY 3.0" })).toBeVisible();
   await visitante.goto("/creditos/");
   const imagens = visitante.locator("main img");
-  await expect(imagens).toHaveCount(42);
+  await expect(imagens).toHaveCount(50);
   for (const img of await imagens.all()) {
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);

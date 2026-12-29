@@ -19,7 +19,7 @@ export default function Creditos() {
   return (
     <>
       <Topo titulo="Créditos das fotos">
-        <p>As fotos foram redimensionadas, convertidas e recortadas para o site. As de licença CC BY-SA seguem sob a mesma licença.</p>
+        <p>As fotos foram redimensionadas, convertidas e recortadas para o site, e algumas foram endireitadas. Três são cenas de vídeos com licença livre. As de licença CC BY-SA seguem sob a mesma licença.</p>
       </Topo>
       <Corpo>
         <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">

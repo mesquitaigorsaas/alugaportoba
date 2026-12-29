@@ -44,4 +44,12 @@ export const fotosDoGuia: Record<string, FotoDoGuia> = {
   "atracoes/trancoso/rio-trancoso": { arquivo: "trancoso-rio-trancoso", alt: "Passarela de madeira no mangue do Rio Trancoso", autor: "Vilamir Azevedo", ...bySa("3.0"), origem: `${commons}Trancoso_-_Porto_Seguro-BA_-_panoramio.jpg` },
   "praias/caraiva/barra": { arquivo: "caraiva-barra", alt: "Pescador nas pedras da Praia da Barra, onde o rio chega ao mar", autor: "Otávio Nogueira", ...by("2.0"), origem: `${commons}Cara%C3%ADva-11_(54379862868).jpg` },
   "praias/caraiva/prainha": { arquivo: "caraiva-prainha", alt: "Rio e areia na Prainha, em Caraíva", autor: "Eugênio Prado", ...bySa("4.0"), origem: `${commons}Prainha_-_Caraiva_-_BA.jpg`, emPe: true },
+  "praias/porto-seguro/curuipe": { arquivo: "porto-seguro-curuipe", alt: "Sol nascendo sobre o mar na Praia de Curuípe", autor: "Deborahpimenta", ...bySa("3.0"), origem: `${commons}C360_2014-01-01-06-12-28-338.jpg` },
+  "praias/porto-seguro/ponta-grande": { arquivo: "porto-seguro-ponta-grande", alt: "Coqueiros e espreguiçadeiras na areia, na região da Ponta Grande", autor: "Naldo Alves", ...bySa("3.0"), origem: `${commons}Santa_Cruz_de_Cabralia_-_panoramio.jpg` },
+  "praias/arraial-dajuda/pescadores": { arquivo: "arraial-dajuda-pescadores", alt: "Faixa de areia e mar calmo na Praia dos Pescadores", autor: "Chico Abelha", ...by("3.0"), origem: "https://www.youtube.com/watch?v=MHbhG3Ln1TM&t=10s" },
+  "praias/trancoso/rio-verde": { arquivo: "trancoso-rio-verde", alt: "Barcos no mar perto da Praia do Rio Verde", autor: "Jfernandofc", ...bySa("4.0"), origem: `${commons}Praia_da_Raposa_-_Maranh%C3%A3o_(2).jpg` },
+  "praias/trancoso/patimirim": { arquivo: "trancoso-patimirim", alt: "Batuíra na areia molhada, na região de Patimirim", autor: "Pedro Alvaro Neves", ...by("4.0"), origem: "https://www.inaturalist.org/observations/287055463" },
+  "praias/trancoso/itaquena": { arquivo: "trancoso-itaquena", alt: "Coqueiral ao entardecer na região de Itaquena", autor: "Marcelino Dias", ...bySa("4.0"), origem: `${commons}Entardecer_no_Ref%C3%BAgio_do_Rio_dos_Frades.jpg` },
+  "praias/caraiva/satu": { arquivo: "caraiva-satu", alt: "Areia clara, coqueiros e barcos na Praia do Satu", autor: "Amanda Kraemer", ...by("3.0"), origem: "https://www.youtube.com/watch?v=GzLBU6MWQAs&t=318s" },
+  "atracoes/caraiva/reserva-pataxo-porto-do-boi": { arquivo: "caraiva-reserva-pataxo-porto-do-boi", alt: "Oca grande entre as árvores na aldeia Porto do Boi", autor: "Chico Abelha", ...by("3.0"), origem: "https://www.youtube.com/watch?v=HpBuotwl_PE&t=19s" },
 };
