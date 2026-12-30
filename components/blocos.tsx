@@ -11,7 +11,8 @@ export const botaoSol = `${botao} bg-sol text-tinta hover:bg-white`;
 export const botaoLinha = `${botao} border-2 border-tinta hover:bg-tinta hover:text-white`;
 export const botaoClaro = `${botao} border-2 border-white text-white hover:bg-white hover:text-tinta`;
 
-export function Topo({ titulo, foto, children }: { titulo: string; foto?: Foto; children?: React.ReactNode }) {
+/** O mascote só aparece na capa com foto: à direita no computador, abaixo do texto no celular. */
+export function Topo({ titulo, foto, mascote, children }: { titulo: string; foto?: Foto; mascote?: React.ReactNode; children?: React.ReactNode }) {
   if (!foto) {
     return (
       <div className="bg-mar-claro">
@@ -26,9 +27,10 @@ export function Topo({ titulo, foto, children }: { titulo: string; foto?: Foto; 
     <div className="relative isolate overflow-hidden bg-tinta text-white">
       <FotoDoSite foto={foto} primeira className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-tinta via-tinta/70 to-tinta/25 sm:bg-linear-to-r sm:from-tinta/95 sm:via-tinta/65 sm:to-transparent" />
-      <div className="mx-auto flex min-h-88 max-w-6xl flex-col justify-end px-4 pt-24 pb-10 sm:min-h-112 sm:px-6 sm:pb-14">
+      <div className="relative mx-auto flex min-h-88 max-w-6xl flex-col justify-end px-4 pt-24 pb-10 sm:min-h-112 sm:px-6 sm:pb-14">
         <h1 className="max-w-2xl text-4xl leading-[1.05] font-bold sm:text-6xl">{titulo}</h1>
         {children && <div className="mt-4 max-w-xl text-lg sm:text-xl">{children}</div>}
+        {mascote}
       </div>
     </div>
   );
