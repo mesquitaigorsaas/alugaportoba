@@ -89,7 +89,7 @@ test("guia: editor cria, publica e põe foto; visitante encontra", async ({ page
   await expect(visitante.getByText("Página não encontrada no guia")).toBeVisible();
 
   const paginas: [string, string][] = [
-    ["/praias/", "Praia do Mutá"], ["/o-que-fazer/?tema=natureza", "Rio Trancoso"], ["/caraiva/", "Praia do Satu"],
+    ["/praias/", "Praia do Mutá"], ["/o-que-fazer/?destino=trancoso", "Rio Trancoso"], ["/caraiva/", "Praia do Satu"],
     ["/praias/ver/?p=trancoso/espelho", "Onde ficar em Trancoso"], ["/praias/trancoso/espelho/", "Onde ficar em Trancoso"], ["/o-que-fazer/ver/?p=arraial-dajuda/eco-parque", "Para visitar"],
   ];
   await visitante.setViewportSize({ width: 360, height: 800 });

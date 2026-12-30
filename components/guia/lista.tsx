@@ -57,7 +57,7 @@ function Cartoes({ tipo, lista }: { tipo: Tipo; lista: Ficha[] }) {
 
 type Guia = { tipo: Tipo; inicial: Ficha[] };
 
-/** Guia completo, com filtros que ficam no endereço da página. A lista já vem pronta, sem esperar o banco. */
+/** Guia completo, com o destino escolhido no endereço da página. A lista já vem pronta, sem esperar o banco. */
 export function GuiaCompleto(props: Guia) {
   return <Suspense fallback={<GuiaFiltrado {...props} filtros={new URLSearchParams()} />}><GuiaPeloEndereco {...props} /></Suspense>;
 }
@@ -69,36 +69,24 @@ function GuiaPeloEndereco(props: Guia) {
 function GuiaFiltrado({ tipo, inicial, filtros }: Guia & { filtros: URLSearchParams }) {
   const router = useRouter();
   const { lista } = useFichas(tipo, inicial);
-  const temas = [...new Map(lista.flatMap((f) => f.tourism_categories ? [[f.tourism_categories.slug, f.tourism_categories.name] as const] : []))];
   const destino = destinos.find((d) => d.slug === filtros.get("destino"))?.slug ?? "";
-  const tema = temas.find(([slug]) => slug === filtros.get("tema"))?.[0] ?? "";
-  const vistas = lista.filter((f) => (!destino || f.destinations.slug === destino) && (!tema || f.tourism_categories?.slug === tema));
+  const vistas = lista.filter((f) => !destino || f.destinations.slug === destino);
 
-  function filtrar(nome: string, valor: string) {
-    const novos = new URLSearchParams(filtros);
-    if (valor) novos.set(nome, valor); else novos.delete(nome);
-    router.replace(`${guia[tipo].base}${novos.size ? `?${novos}` : ""}`, { scroll: false });
+  function filtrar(slug: string) {
+    router.replace(`${guia[tipo].base}${slug ? `?destino=${slug}` : ""}`, { scroll: false });
   }
 
   return (
     <>
       <div className="grid gap-4 rounded-3xl bg-areia p-5 sm:grid-cols-2 sm:p-6">
         <label className="font-semibold">Destino
-          <select value={destino} onChange={(e) => filtrar("destino", e.target.value)} className={seletor}>
+          <select value={destino} onChange={(e) => filtrar(e.target.value)} className={seletor}>
             <option value="">Todos os destinos</option>
             {destinos.map((d) => <option key={d.slug} value={d.slug}>{d.nome}</option>)}
           </select>
         </label>
-        {tipo === "atracoes" && (
-          <label className="font-semibold">Tema
-            <select value={tema} onChange={(e) => filtrar("tema", e.target.value)} className={seletor}>
-              <option value="">Todos os temas</option>
-              {temas.map(([slug, nome]) => <option key={slug} value={slug}>{nome}</option>)}
-            </select>
-          </label>
-        )}
       </div>
-      {vistas.length === 0 && <p className="mt-8 text-lg">Ainda não há sugestões com esses filtros. Escolha outro destino ou tema.</p>}
+      {vistas.length === 0 && <p className="mt-8 text-lg">Ainda não há sugestões para este destino. Escolha outro.</p>}
       {destinos.map((d) => {
         const daqui = vistas.filter((f) => f.destinations.slug === d.slug);
         return daqui.length > 0 && (
