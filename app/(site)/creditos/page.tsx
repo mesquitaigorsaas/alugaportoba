@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Créditos das fotos" };
 const todas = [
   ...Object.values<Foto>(fotos),
   ...fotosDoExemplo,
-  ...Object.values(fotosDoGuia).map((f) => ({ ...f, src: arquivoDoGuia(`${f.arquivo}-p`) })),
+  ...Object.values(fotosDoGuia).flatMap((f) => [f, ...(f.mais ?? [])]).map((f) => ({ ...f, src: arquivoDoGuia(`${f.arquivo}-p`) })),
 ];
 
 const link = "font-semibold text-mar underline";

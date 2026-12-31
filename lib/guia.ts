@@ -93,7 +93,7 @@ export function fotosDaFicha(tipo: Tipo, f: Ficha): FotoNaTela[] {
   }
   const chave = `${tipo}/${f.destinations.slug}/${f.slug}`;
   const livre = fotosDoGuia[chave];
-  if (livre) return [{ ...livre, src: arquivoDoGuia(livre.arquivo), celular: arquivoDoGuia(`${livre.arquivo}-m`), capa: arquivoDoGuia(`${livre.arquivo}-p`), credito: livre.autor }];
+  if (livre) return [livre, ...(livre.mais ?? [])].map((x) => ({ ...x, src: arquivoDoGuia(x.arquivo), celular: arquivoDoGuia(`${x.arquivo}-m`), capa: arquivoDoGuia(`${x.arquivo}-p`), credito: x.autor }));
   const reserva = doSite[chave];
   return reserva ? [{ ...reserva, capa: reserva.src, credito: reserva.autor }] : [];
 }

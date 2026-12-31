@@ -7,6 +7,8 @@ export type FotoDoGuia = {
   licencaUrl?: string;
   origem: string;
   emPe?: boolean;
+  /** Outras fotos da mesma ficha, depois da capa. */
+  mais?: FotoDoGuia[];
 };
 
 const commons = "https://commons.wikimedia.org/wiki/File:";
@@ -28,6 +30,14 @@ export const fotosDoGuia: Record<string, FotoDoGuia> = {
   "praias/arraial-dajuda/parracho": { arquivo: "arraial-dajuda-parracho", alt: "Praia do Parracho com areia e mar tranquilo", ...mtur, origem: `${commons}MARCIO_FILHO_UIKI_PARRACHO_ARRAIAL_D_AJUDA_BAHIA_(27106744128).jpg` },
   "praias/arraial-dajuda/pitinga": { arquivo: "arraial-dajuda-pitinga", alt: "Praia da Pitinga vista do alto, com mata e mar verde", autor: "Amanda Coutinho", ...by("2.0"), origem: `${commons}Pitinga_beach_(51302427823).jpg`, emPe: true },
   "atracoes/arraial-dajuda/igreja-nossa-senhora-dajuda": { arquivo: "arraial-dajuda-igreja-nossa-senhora-dajuda", alt: "Igreja Nossa Senhora d’Ajuda e a praça da frente", ...mtur, origem: `${commons}MARCIOFILHO_NOSSA_SENHORA_D%27AJUDA_ARRAIL_D%27AJUDA_BAHIA_(40268120504).jpg` },
+  "atracoes/arraial-dajuda/fonte-nossa-senhora-dajuda": {
+    arquivo: "arraial-dajuda-fonte", alt: "Fachada azul da Fonte Nossa Senhora d’Ajuda, com fitas nas grades", autor: "Túllio F", ...bySa("4.0"), origem: `${commons}Fonte_Nossa_Senhora_D%27Ajuda.jpg`,
+    mais: [
+      { arquivo: "arraial-dajuda-escadaria-da-santa", alt: "Começo da Escadaria da Santa, com a imagem de Nossa Senhora em mosaico nos degraus", autor: "Túllio F", ...bySa("4.0"), origem: `${commons}Escadaria_da_Santa_-_Porto_Seguro_-_20220626144826.jpg` },
+      { arquivo: "arraial-dajuda-escadaria-da-santa-topo", alt: "Mosaico de pôr do sol e igreja nos últimos degraus da Escadaria da Santa", autor: "A Ricardino", ...bySa("4.0"), origem: `${commons}Escadaria_para_a_Igreja_de_Arraial_da_Ajuda.jpg` },
+      { arquivo: "arraial-dajuda-fonte-rua", alt: "Fonte Nossa Senhora d’Ajuda e o começo da escadaria, vistos da rua", autor: "Ederporto", ...bySa("4.0"), origem: `${commons}Fonte_Nossa_Senhora_d%27Ajuda_3.jpg` },
+    ],
+  },
   "atracoes/arraial-dajuda/mirante-das-fitas": { arquivo: "arraial-dajuda-mirante-das-fitas", alt: "Fitas coloridas amarradas na grade do Mirante das Fitas", autor: "MPMrocha", ...bySa("4.0"), origem: `${commons}Mirante_das_Fitinhas_-_Porto_Seguro_-_20250427123916.jpg`, emPe: true },
   "atracoes/arraial-dajuda/rua-do-mucuge": { arquivo: "arraial-dajuda-rua-do-mucuge", alt: "Rua do Mucugê com calçamento de pedra e flamboyant florido", autor: "FlaviaC", ...bySa("3.0"), origem: `${commons}Rua_do_Mucug%C3%AA,_Arraial_d%27Ajuda,_Porto_Seguro,_BA.jpg`, emPe: true },
   "praias/trancoso/nativos": { arquivo: "trancoso-nativos", alt: "Praia dos Nativos com coqueiro em primeiro plano", ...mtur, origem: `${commons}MARCIO_FILHO_PRAIA_DOS_NATIVOS_TRANCOSO_BAHIA_(40977238971).jpg` },
