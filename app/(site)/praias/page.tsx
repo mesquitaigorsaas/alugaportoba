@@ -20,7 +20,7 @@ export default async function Praias() {
       <Topo
         titulo="Guia de praias"
         foto={fotos.espelhoMata}
-        mascote={<Image src={cabralzinho} alt="Cabralzinho, mascote do Aluga Porto, tocando violão em uma rede entre dois coqueiros" priority className="mt-6 ml-auto h-auto w-72 sm:w-96 lg:absolute lg:right-6 lg:bottom-8 lg:mt-0 lg:w-[23rem] xl:w-[32rem]" />}
+        mascote={<Image src={cabralzinho} alt="Cabralzinho, mascote do Aluga Porto, tocando violão em uma rede entre dois coqueiros" priority className="mt-6 -mb-10 ml-auto h-auto w-72 sm:-mb-14 sm:w-96 lg:absolute lg:right-6 lg:bottom-0 lg:my-0 lg:w-[23rem] xl:w-[32rem]" />}
       >
         <p>Como é cada praia, como chegar, que estrutura encontrar e as hospedagens do destino.</p>
       </Topo>
